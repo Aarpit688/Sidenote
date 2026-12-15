@@ -26,6 +26,20 @@ fn question(text: &str) -> bool {
                 "describe ",
                 "explain ",
                 "give me ",
+                "write ",
+                "please write ",
+                "implement ",
+                "compare ",
+                "contrast ",
+                "list ",
+                "show me ",
+                "solve ",
+                "design ",
+                "code ",
+                "reverse ",
+                "find ",
+                "build ",
+                "outline ",
                 "how ",
                 "why ",
                 "what ",
@@ -183,7 +197,7 @@ impl Speech {
                     }
                     match result {
                         Some(text) if question(&text) => {
-                            status.question = Some(text.chars().take(240).collect())
+                            status.question = Some(text.chars().take(800).collect())
                         }
                         None => {
                             status.speech = false;
@@ -248,6 +262,7 @@ mod tests {
         let first = std::sync::atomic::AtomicBool::new(true);
         let answer = crate::answers::generate(
             input,
+            crate::answers::Style::Spoken,
             || true,
             move |part| {
                 if part.len() >= 12 && first.swap(false, std::sync::atomic::Ordering::Relaxed) {
@@ -276,6 +291,9 @@ mod tests {
     fn prompts() {
         assert!(question("Explain how caching works."));
         assert!(question("What is a cache?"));
+        assert!(question("Write a Python function."));
+        assert!(question("Compare SQL and NoSQL."));
+        assert!(question("List three tradeoffs."));
         assert!(!question("Thank you for joining."));
     }
 }

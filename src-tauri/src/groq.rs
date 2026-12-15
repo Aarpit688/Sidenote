@@ -1,5 +1,5 @@
 use crate::{
-    answers::{Answers, SYSTEM},
+    answers::{Answers, Style},
     vault,
 };
 use reqwest::{redirect::Policy, Client};
@@ -53,23 +53,71 @@ where
     Err(FAILED)
 }
 
-async fn request(prompt: Prompt, slots: Vec<u8>) -> Result<String, &'static str> {
+#[derive(Default)]
+struct Draft {
+    pending: Vec<u8>,
+    text: String,
+    done: bool,
+}
+
+impl Draft {
+    fn push(&mut self, chunk: &[u8]) -> Result<(), &'static str> {
+        self.pending.extend_from_slice(chunk);
+        let mut used = 0;
+        for line in self.pending.split_inclusive(|b| *b == b'\n') {
+            if !line.ends_with(b"\n") {
+                break;
+            }
+            used += line.len();
+            let Some(data) = line.strip_prefix(b"data:") else {
+                continue;
+            };
+            if data.trim_ascii() == b"[DONE]" {
+                break;
+            }
+            let event: serde_json::Value = serde_json::from_slice(data).map_err(|_| FAILED)?;
+            if event.get("error").is_some() {
+                return Err(FAILED);
+            }
+            let choice = &event["choices"][0];
+            if let Some(content) = choice["delta"]["content"].as_str() {
+                self.text.push_str(content);
+            }
+            if choice["finish_reason"] == "stop" {
+                self.done = true;
+            }
+        }
+        self.pending.drain(..used);
+        if self.pending.len() > 65536 || self.text.len() > 16000 {
+            return Err(FAILED);
+        }
+        Ok(())
+    }
+}
+
+async fn request(
+    prompt: Prompt,
+    slots: Vec<u8>,
+    style: Style,
+    stream: tauri::ipc::Channel<String>,
+) -> Result<String, &'static str> {
     if CLIENT.get().is_none() {
         let client = Client::builder()
             .https_only(true)
             .redirect(Policy::none())
             .no_proxy()
-            .timeout(Duration::from_secs(7))
+            .timeout(Duration::from_secs(18))
             .build()
             .map_err(|_| FAILED)?;
         let _ = CLIENT.set(client);
     }
     let client = CLIENT.get().ok_or(FAILED)?;
     let body = serde_json::json!({
-        "model":"openai/gpt-oss-20b", "reasoning_effort":"low", "max_completion_tokens":512,
-        "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":serde_json::to_string(&prompt).map_err(|_|FAILED)?}]
+        "model":"openai/gpt-oss-20b", "reasoning_effort":"low", "max_completion_tokens":style.tokens()+384, "stream":true,
+        "messages":[{"role":"system","content":style.instruction()},{"role":"user","content":serde_json::to_string(&prompt).map_err(|_|FAILED)?}]
     });
     let body = &body;
+    let stream = &stream;
     with_backups(slots, |slot| async move {
         let Some(key) = vault::read(slot)? else {
             return Ok(Err(Duration::ZERO));
@@ -93,25 +141,26 @@ async fn request(prompt: Prompt, slots: Vec<u8>) -> Result<String, &'static str>
         if !response.status().is_success() {
             return Err(FAILED);
         }
-        let mut bytes = Vec::new();
+        let mut draft = Draft::default();
+        let mut emitted = 0;
+        let mut last = Instant::now();
         while let Some(chunk) = response.chunk().await.map_err(|_| FAILED)? {
-            if bytes.len() + chunk.len() > 65536 {
-                return Err(FAILED);
+            draft.push(&chunk)?;
+            if draft.done {
+                break;
             }
-            bytes.extend_from_slice(&chunk);
+            if draft.text.len() > emitted
+                && (emitted == 0 || last.elapsed() >= Duration::from_millis(40))
+            {
+                stream.send(draft.text.clone()).map_err(|_| FAILED)?;
+                last = Instant::now();
+                emitted = draft.text.len();
+            }
         }
-        let data: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| FAILED)?;
-        let choice = &data["choices"][0];
-        if choice["finish_reason"] != "stop" {
+        if !draft.done || draft.text.trim().is_empty() {
             return Err(FAILED);
         }
-        choice["message"]["content"]
-            .as_str()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(String::from)
-            .map(Ok)
-            .ok_or(FAILED)
+        Ok(Ok(draft.text))
     })
     .await
 }
@@ -123,6 +172,8 @@ pub async fn cloud_answer(
     prompt: Prompt,
     slots: Vec<u8>,
     consent: bool,
+    style: Style,
+    stream: tauri::ipc::Channel<String>,
 ) -> Result<String, &'static str> {
     if !consent
         || id == 0
@@ -133,7 +184,7 @@ pub async fn cloud_answer(
             .enumerate()
             .any(|(i, s)| !(1..=vault::COUNT).contains(s) || slots[..i].contains(s))
         || prompt.question.trim().is_empty()
-        || prompt.question.chars().count() > 240
+        || prompt.question.chars().count() > 800
         || prompt.candidate_facts.len() > 3
         || prompt
             .candidate_facts
@@ -151,7 +202,7 @@ pub async fn cloud_answer(
     };
     let result = tokio::select! {
         _ = cancel => Err(FAILED),
-        answer = tokio::time::timeout(Duration::from_secs(9),request(prompt,slots)) => answer.unwrap_or(Err(FAILED))
+        answer = tokio::time::timeout(Duration::from_secs(if matches!(style, Style::Code) {18} else {9}),request(prompt,slots,style,stream)) => answer.unwrap_or(Err(FAILED))
     };
     active
         .compare_exchange(id, 0, Ordering::AcqRel, Ordering::Acquire)
@@ -162,6 +213,16 @@ pub async fn cloud_answer(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn streams_only_content_across_chunk_boundaries() {
+        let mut draft = Draft::default();
+        let data = "data: {\"choices\":[{\"delta\":{\"reasoning\":\"ignored\",\"content\":\"a\\n  β\"}}]}\r\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n";
+        for chunk in data.as_bytes().chunks(2) {
+            draft.push(chunk).unwrap();
+        }
+        assert!(draft.done);
+        assert_eq!(draft.text, "a\n  β");
+    }
     #[test]
     fn rate_limited_key_is_skipped_on_the_next_question() {
         let mut attempts = Vec::new();

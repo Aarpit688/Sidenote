@@ -9,6 +9,7 @@ import type { Meeting } from './meetings'
 import { fonts, loadAppearance, saveAppearance, type Appearance } from './appearance'
 import { useLocalAnswer } from './localAnswer'
 import { OverlaySettings } from './OverlaySettings'
+import { AnswerContent } from './AnswerContent'
 import './overlay.css'
 
 type OverlayProps = {
@@ -252,7 +253,7 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
                     value={draftQuestion}
                     onChange={event => setDraftQuestion(event.target.value)}
                     autoFocus
-                    maxLength={240}
+                    maxLength={800}
                   />
                   <button type="submit" aria-label="Apply question" disabled={!draftQuestion.trim()}>
                     <Check size={17} />
@@ -285,10 +286,10 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
               {answerDraft !== null ? (
                 <form className="overlay-edit-form" onSubmit={event => {
                   event.preventDefault()
-                  setCustomAnswer(answerDraft.trim().replace(/\s+/g, ' '))
+                  setCustomAnswer(answerDraft.trim())
                   finishAnswer()
                 }}>
-                  <textarea autoFocus rows={4} aria-label="Answer" value={answerDraft} maxLength={1200}
+                  <textarea autoFocus rows={6} aria-label="Answer" value={answerDraft} maxLength={8000}
                     onChange={event => setAnswerDraft(event.target.value)} />
                   <button type="submit" aria-label="Apply answer" disabled={!answerDraft.trim()}>
                     <Check size={17} />
@@ -297,12 +298,12 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
                 </form>
               ) : (
                 <div className="overlay-response">
-                  <p className="overlay-answer" aria-live="polite" aria-atomic="true" style={{
+                  <div className="overlay-answer" aria-live="polite" aria-busy={generated?.phase === 'writing'} style={{
                     fontSize: textSize, fontWeight: appearance.weight, lineHeight: appearance.lineHeight,
                     color: appearance.answer, textAlign: appearance.centered ? 'center' : 'left',
                   }}>
-                    {answer}
-                  </p>
+                    <AnswerContent text={answer} question={question} writing={generated?.phase === 'writing'} />
+                  </div>
                   <button ref={answerButton} type="button" aria-label="Edit answer" title="Edit answer"
                     onClick={() => {
                       setEditing(false)

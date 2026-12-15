@@ -1,5 +1,6 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { answerStyle, formatted } from './format'
 import type { Meeting } from './meetings'
 
 type Context = Pick<Meeting, 'brief' | 'agent'>
@@ -9,27 +10,31 @@ function field(text: string, max: number) {
 }
 
 export function buildInput({ brief, agent }: Context, question: string) {
+  const style = answerStyle(question)
+  const prompt = question.trim().slice(0, 800)
+  if (style === 'code' || style === 'table') return encode({ question: prompt })
   const matches = agent.retrieve(question)
-  const evidence = (matches.length ? matches : agent.highlights)
+  const evidence = (!matches.length && /\b(background|yourself|your experience)\b/i.test(question) ? agent.highlights : matches)
     .filter(line => !/@|https?:|www\.|(?:\d[ ().+-]*){9}/i.test(line))
     .slice(0, 3).map(line => field(line, 200))
 
-  return JSON.stringify({
+  return encode({
     role: field(brief.role, 80),
     jobRequirements: field([brief.skills, brief.experience, brief.description].join(' / '), 260),
     candidateFacts: evidence,
-    question: field(question, 240),
+    question: prompt,
   })
 }
 
-export function paragraph(text: string) {
-  return text.replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '').replace(/\s+/g, ' ').trim().slice(0, 800)
+function encode(data: object) {
+  return JSON.stringify(data).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e')
 }
 
 export function cloudPrompt({ agent }: Context, question: string) {
+  const style = answerStyle(question)
   return {
-    question: field(question, 240),
-    candidateFacts: agent.retrieve(question)
+    question: question.trim().slice(0, 800),
+    candidateFacts: style === 'code' || style === 'table' ? [] : agent.retrieve(question)
       .filter(line => !/@|https?:|www\.|(?:\d[ ().+-]*){9}/i.test(line))
       .slice(0, 3).map(line => field(line, 200)),
   }
@@ -39,43 +44,56 @@ type Result = { input: string; text: string; phase: 'writing' | 'ready' | 'fallb
 let sequence = 0
 
 export function useLocalAnswer(meeting: Context, question: string, enabled: boolean, slots?: number[]) {
-  const input = enabled ? buildInput(meeting, question) : ''
+  const input = useMemo(() => enabled ? buildInput(meeting, question) : '', [enabled, meeting, question])
+  const completed = useRef<{ meeting: Context; slots?: number[]; result: Result } | null>(null)
   const [result, setResult] = useState<Result | null>(null)
 
   if (result && result.input !== input) setResult(null)
 
   useEffect(() => {
     if (!input) return
+    const style = answerStyle(question)
     const id = ++sequence
     let active = true
-    const stream = new Channel<string>()
-    stream.onmessage = text => {
-      if (active) setResult({ input, text: paragraph(text), phase: 'writing' })
+    let cloud = !!slots?.length
+    function channel(remote: boolean) {
+      const stream = new Channel<string>()
+      stream.onmessage = text => {
+        if (active && remote === cloud) setResult({ input, text: formatted(text, style), phase: 'writing', cloud })
+      }
+      return stream
+    }
+    function finish(text: string) {
+      const answer = formatted(text, style)
+      const result: Result = { input, text: answer, phase: answer ? 'ready' : 'fallback', cloud }
+      if (answer && (cloud || !slots?.length)) completed.current = { meeting, slots, result }
+      setResult(result)
+      active = false
     }
     async function run() {
+      const cached = completed.current
+      if (cached?.meeting === meeting && cached.slots === slots && cached.result.input === input) {
+        active = false
+        setResult(cached.result)
+        return
+      }
       if (slots?.length) {
         try {
           const text = await invoke<string>('cloud_answer', {
-            id, prompt: cloudPrompt(meeting, question), slots, consent: true,
+            id, prompt: cloudPrompt(meeting, question), slots, consent: true, style, stream: channel(true),
           })
           if (!active) return
-          const answer = paragraph(text)
-          if (answer) {
-            setResult({ input, text: answer, phase: 'ready', cloud: true })
-            active = false
-            return
-          }
+          if (text.trim()) return finish(text)
         } catch {
           // Provider errors stay out of the UI and logs.
         }
         if (!active) return
+        cloud = false
         setResult({ input, text: '', phase: 'writing' })
       }
-      const text = await invoke<string>('generate_answer', { id, input, stream })
+      const text = await invoke<string>('generate_answer', { id, input, style, stream: channel(false) })
       if (!active) return
-      const answer = paragraph(text)
-      setResult({ input, text: answer, phase: answer ? 'ready' : 'fallback' })
-      active = false
+      finish(text)
     }
     const timer = window.setTimeout(() => void run().catch(() => {
       if (active) setResult({ input, text: '', phase: 'fallback' })

@@ -1,4 +1,5 @@
 import type { Meeting } from './meetings'
+import { answerStyle } from './format'
 
 // The offline answer only quotes personal statements or turns resume
 // action sentences into first person. Job requirements are not personal facts.
@@ -49,6 +50,9 @@ export function openingAnswer({ brief, agent }: Pick<Meeting, 'brief' | 'agent'>
 
 export function answerForQuestion({ brief, agent }: Pick<Meeting, 'brief' | 'agent'>, question: string) {
   const query = question.trim()
+  if (answerStyle(query) !== 'spoken') {
+    return 'A generated answer is unavailable. Check your AI setup or edit the answer manually.'
+  }
   const ranked = query ? agent.retrieve(query) : []
   const lines = ranked.length ? ranked : agent.highlights
   return formatFromLines(lines, { brief, agent }, 340)

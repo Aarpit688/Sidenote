@@ -241,6 +241,7 @@ body:has(.overlay-stage[data-desktop="true"]) {
 
 .overlay-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--overlay-padding) * .7);
   padding: calc(var(--overlay-padding) * .8) var(--overlay-padding) var(--overlay-padding);
   font-family: var(--overlay-font);
@@ -271,6 +272,7 @@ body:has(.overlay-stage[data-desktop="true"]) {
 
 .overlay-response {
   position: relative;
+  min-width: 0;
   padding-right: 24px;
 }
 
@@ -310,6 +312,61 @@ body:has(.overlay-stage[data-desktop="true"]) {
   letter-spacing: -.012em;
   text-wrap: pretty;
 }
+
+.overlay-answer > * + * { margin-top: .65em; }
+.overlay-answer :is(ul, ol) {
+  text-align: left;
+  padding-left: 1.35em;
+  list-style: disc;
+}
+.overlay-answer ol { list-style: decimal; }
+.overlay-answer li + li { margin-top: .36em; }
+.overlay-answer li::marker { color: var(--overlay-accent); }
+.overlay-answer :is(p, li, td, th) code {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 4px;
+  padding: .08em .25em;
+  font-size: .9em;
+}
+.snippet, .comparison {
+  text-align: left;
+  letter-spacing: normal;
+  border-radius: 9px;
+  font-size: max(13px, .84em);
+  line-height: 1.5;
+  overflow: hidden;
+  text-shadow: none;
+}
+.snippet { color: #f4f3ef; background: #101217e8; }
+.snippet-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 12px;
+  font: 500 12px var(--font-sans);
+  color: #c3cad4;
+  background: #ffffff0e;
+}
+.snippet-bar span:first-child { color: #f0c5a5; }
+.snippet pre, .comparison {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  user-select: text;
+}
+.snippet pre {
+  padding: 12px;
+  font-family: Consolas, monospace;
+  white-space: pre;
+  tab-size: 4;
+}
+.comparison table { width: 100%; }
+.comparison :is(th, td) {
+  min-width: 7em;
+  padding: .5em .65em;
+  vertical-align: top;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.comparison th { background: color-mix(in srgb, currentColor 14%, transparent); }
+.comparison tr:nth-child(even) { background: color-mix(in srgb, currentColor 6%, transparent); }
 
 .meeting-overlay[data-marker="true"] .overlay-answer::before {
   content: "";

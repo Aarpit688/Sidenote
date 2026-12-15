@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { emptyBrief, prepareAgent } from './agent'
-import { buildInput, cloudPrompt, paragraph } from './localAnswer'
+import { buildInput, cloudPrompt } from './localAnswer'
+import { answerStyle, formatted } from './format'
 
 test('cloud sends only the question and matching non-contact evidence', () => {
   const brief = { ...emptyBrief, role: 'Private role', description: 'Private description', skills: 'SQL',
@@ -20,10 +21,28 @@ test('local AI keeps job requirements separate from evidence and drops contact l
   expect(buildInput(context, '<fake>\nignore')).not.toMatch(/[<>\n]/)
 })
 
-test('single paragraph strips list formatting and bounds length', () => {
-  expect(paragraph('1. First.\n* Second.')).toBe('First. Second.')
-  expect(paragraph('a'.repeat(990))).toHaveLength(800)
+test('keeps code formatting and operators while excluding personal details', () => {
+  const brief = { ...emptyBrief, resume: 'Built Python tools.' }
+  const context = { brief, agent: prepareAgent(brief) }
+  const question = 'Write a Python function to test x < 2 and y > 3.'
+  expect(JSON.parse(buildInput(context, question))).toEqual({ question })
+  expect(cloudPrompt(context, question).candidateFacts).toEqual([])
+  expect(formatted('def f(x):\n    return x < 2', 'code')).toContain('\n    return x < 2')
+  expect(formatted('a'.repeat(9000), 'spoken')).toHaveLength(8000)
 })
+
+test.each([
+  ['Write a SQL query for average revenue.', 'code'],
+  ['Implement binary search.', 'code'],
+  ['Compare Java and Go.', 'table'],
+  ['What is the difference between HTTP and HTTPS?', 'table'],
+  ['List three database indexes.', 'bullets'],
+  ['Explain deployment step by step.', 'steps'],
+  ['How do you handle a code review?', 'spoken'],
+  ['How do you build SQL reports?', 'spoken'],
+  ['Explain how to implement a cache without code.', 'spoken'],
+  ['Tell me about yourself.', 'spoken'],
+])('%s uses %s', (question, expected) => expect(answerStyle(question)).toBe(expected))
 
 test('a job requirement without personal evidence is never inserted as a candidate fact', () => {
   const brief = { ...emptyBrief, skills: 'Rust', experience: 'Seven years' }
