@@ -1,0 +1,238 @@
+use super::Signal;
+use std::{
+    io::{Read, Write},
+    os::windows::process::CommandExt,
+    path::PathBuf,
+    process::{Command, Stdio},
+    sync::{
+        mpsc::{sync_channel, SyncSender},
+        Arc,
+    },
+    thread,
+    time::{Duration, Instant},
+};
+
+fn runtime() -> Option<PathBuf> {
+    let dir =
+        PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("app.sidenote.desktop/speech-b5907");
+    ["whisper-cli.exe", "speech.bin", "vad.bin"]
+        .iter()
+        .all(|file| dir.join(file).is_file())
+        .then_some(dir)
+}
+
+fn question(text: &str) -> bool {
+    let line = text.trim().to_ascii_lowercase();
+    line.split_whitespace().count() >= 3
+        && (line.ends_with('?')
+            || [
+                "tell me ",
+                "walk me ",
+                "describe ",
+                "explain ",
+                "give me ",
+                "how ",
+                "why ",
+                "what ",
+                "when ",
+                "where ",
+                "can you ",
+                "could you ",
+                "have you ",
+                "do you ",
+            ]
+            .iter()
+            .any(|prefix| line.starts_with(prefix)))
+}
+
+fn wav(samples: &[i16]) -> Vec<u8> {
+    let len = (samples.len() * 2) as u32;
+    let mut out = b"RIFF".to_vec();
+    out.extend((36 + len).to_le_bytes());
+    out.extend(b"WAVEfmt \x10\0\0\0\x01\0\x01\0");
+    out.extend(16000u32.to_le_bytes());
+    out.extend(32000u32.to_le_bytes());
+    out.extend(b"\x02\0\x10\0data");
+    out.extend(len.to_le_bytes());
+    out.extend(samples.iter().flat_map(|x| x.to_le_bytes()));
+    out
+}
+
+fn recognize(samples: &[i16], signal: &Signal) -> Option<String> {
+    let dir = runtime()?;
+    let mut child = Command::new(dir.join("whisper-cli.exe"))
+        .current_dir(dir)
+        .args([
+            "-m",
+            "speech.bin",
+            "--vad",
+            "--vad-model",
+            "vad.bin",
+            "-nt",
+            "-np",
+            "-otxt",
+            "-of",
+            "-",
+            "-f",
+            "-",
+        ])
+        .creation_flags(0x08000000)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut input = child.stdin.take()?;
+    let bytes = wav(samples);
+    let writer = thread::spawn(move || input.write_all(&bytes));
+    let output = child.stdout.take()?;
+    let reader = thread::spawn(move || {
+        let mut text = String::new();
+        output.take(8192).read_to_string(&mut text).map(|_| text)
+    });
+    let start = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(exit)) if exit.success() => break,
+            Ok(None)
+                if signal.permitted() == Ok(true) && start.elapsed() < Duration::from_secs(30) =>
+            {
+                thread::sleep(Duration::from_millis(30))
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+        }
+    }
+    writer.join().ok()?.ok()?;
+    let text = reader.join().ok()?.ok()?;
+    Some(text.split_whitespace().collect::<Vec<_>>().join(" "))
+}
+
+#[derive(Default)]
+struct Segment {
+    sum: f32,
+    frames: usize,
+    samples: Vec<i16>,
+    quiet: usize,
+    voiced: usize,
+}
+
+impl Segment {
+    fn push(&mut self, frame: &[u8; 8]) -> Option<Vec<i16>> {
+        // Average stereo pairs and decimate 48 kHz to 16 kHz across packet boundaries.
+        for channel in frame.as_chunks::<4>().0 {
+            let sample = f32::from_le_bytes(*channel);
+            if sample.is_finite() {
+                self.sum += sample.clamp(-1., 1.);
+            }
+        }
+        self.frames += 1;
+        if self.frames != 3 {
+            return None;
+        }
+        self.samples.push((self.sum * (32767. / 6.)) as i16);
+        self.sum = 0.;
+        self.frames = 0;
+        let n = self.samples.len();
+        if !n.is_multiple_of(320) {
+            return None;
+        }
+        // Cheap 20 ms endpoint gate before Silero filters the complete utterance.
+        let energy = self.samples[n - 320..]
+            .iter()
+            .map(|&v| i64::from(v).pow(2))
+            .sum::<i64>();
+        if energy > 320 * 120 * 120 {
+            self.voiced += 1;
+            self.quiet = 0;
+        } else {
+            self.quiet += 1;
+        }
+        if self.voiced == 0 && n >= 3200 {
+            self.samples.drain(..320);
+        }
+        if (self.voiced > 0 && self.quiet >= 30) || n >= 320000 {
+            let done = std::mem::take(self);
+            return (done.voiced >= 10).then_some(done.samples);
+        }
+        None
+    }
+}
+
+pub(super) struct Speech {
+    segment: Segment,
+    tx: SyncSender<Vec<i16>>,
+}
+
+impl Speech {
+    pub(super) fn start(signal: Arc<Signal>) -> Option<Self> {
+        runtime()?;
+        let (tx, rx) = sync_channel::<Vec<i16>>(1);
+        thread::Builder::new()
+            .name("local-speech".into())
+            .spawn(move || {
+                while let Ok(samples) = rx.recv() {
+                    if signal.permitted() != Ok(true) {
+                        break;
+                    }
+                    let result = recognize(&samples, &signal);
+                    if signal.permitted() != Ok(true) {
+                        break;
+                    }
+                    let mut status = signal.status.lock().unwrap();
+                    if status.phase != "live" {
+                        break;
+                    }
+                    match result {
+                        Some(text) if question(&text) => {
+                            status.question = Some(text.chars().take(240).collect())
+                        }
+                        None => {
+                            status.speech = false;
+                            break;
+                        }
+                        _ => {}
+                    }
+                }
+            })
+            .ok()?;
+        Some(Self {
+            segment: Segment::default(),
+            tx,
+        })
+    }
+
+    pub(super) fn feed(&mut self, data: &[u8]) {
+        for frame in data.as_chunks::<8>().0 {
+            if let Some(samples) = self.segment.push(frame) {
+                let _ = self.tx.try_send(samples);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn synthetic_endpoint() {
+        let mut s = Segment::default();
+        let loud = [0, 0, 0, 63, 0, 0, 0, 63];
+        for _ in 0..14400 {
+            assert!(s.push(&loud).is_none());
+        }
+        let samples = (0..28800).find_map(|_| s.push(&[0; 8])).unwrap();
+        assert_eq!(samples.len(), 14400);
+        assert_eq!(samples[0], 16383);
+        assert_eq!(wav(&samples).len(), 28844);
+    }
+    #[test]
+    fn prompts() {
+        assert!(question("Explain how caching works."));
+        assert!(question("What is a cache?"));
+        assert!(!question("Thank you for joining."));
+    }
+}

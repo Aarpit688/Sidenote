@@ -1,0 +1,255 @@
+import {
+  CheckCircle2,
+  Circle,
+  Headphones,
+  LayoutGrid,
+  MicOff,
+  ShieldCheck,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Tooltip } from './ui/tooltip'
+
+export type NavTab = 'home' | 'meetings' | 'shortcuts' | 'privacy'
+
+type NavItem = {
+  id: NavTab
+  label: string
+  shortcut: string
+  icon: LucideIcon
+}
+
+const primaryNav: NavItem[] = [
+  { id: 'home', label: 'Home', shortcut: 'Ctrl+1', icon: LayoutGrid },
+  { id: 'meetings', label: 'Audio sources', shortcut: 'Ctrl+2', icon: Headphones },
+  { id: 'shortcuts', label: 'Shortcuts', shortcut: 'Ctrl+3', icon: SlidersHorizontal },
+]
+
+const footerNav: NavItem[] = [
+  { id: 'privacy', label: 'Privacy & safety', shortcut: 'Ctrl+4', icon: ShieldCheck },
+]
+
+export type ChecklistState = {
+  privacyReviewed: boolean
+  audioTested: boolean
+  shareVerified: boolean
+}
+
+function BrandMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M5 12v4M9.5 7v10M14 5v12M18.5 9v6"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function Sidebar({
+  open,
+  activeTab,
+  checklist,
+  onSelect,
+  onCloseMobile,
+}: {
+  open: boolean
+  activeTab: NavTab
+  checklist: ChecklistState
+  onSelect: (tab: NavTab) => void
+  onCloseMobile: () => void
+}) {
+  const setupSteps: Array<{ label: string; done: boolean; target: NavTab }> = [
+    { label: 'Review privacy rules', done: checklist.privacyReviewed, target: 'privacy' },
+    { label: 'Test audio isolation', done: checklist.audioTested, target: 'meetings' },
+    { label: 'Screen-share preflight', done: checklist.shareVerified, target: 'meetings' },
+  ]
+  const doneCount = setupSteps.filter((step) => step.done).length
+  const progressPercent = Math.round((doneCount / setupSteps.length) * 100)
+
+  return (
+    <>
+      <div
+        className={cn(
+          'fixed inset-0 z-30 bg-black/45 transition-opacity duration-150 md:hidden',
+          open ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+        aria-hidden="true"
+        onClick={onCloseMobile}
+      />
+      <aside
+        aria-label="Primary navigation"
+        className={cn(
+          'flex min-h-0 shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain px-[9px] py-2.5 select-none',
+          'transition-[width,transform] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
+          open
+            ? 'fixed inset-y-11 left-0 z-40 w-[232px] translate-x-0 border-r bg-background px-3 py-3 md:static md:inset-auto md:w-[232px] md:translate-x-0 md:border-r-0 md:bg-transparent md:px-[9px] md:py-2.5'
+            : 'w-[58px] md:w-[58px]',
+        )}
+      >
+        <div className="space-y-6">
+          <div className="flex h-9 items-center justify-between">
+            <div className="flex min-w-0 items-center">
+              <span className="flex w-10 shrink-0 items-center justify-center">
+                <BrandMark />
+              </span>
+              <span
+                aria-hidden={!open}
+                className={cn(
+                  'flex items-center gap-2 whitespace-nowrap transition-[opacity,visibility] duration-150 motion-reduce:transition-none',
+                  open ? 'visible opacity-100' : 'invisible opacity-0',
+                )}
+              >
+                <span className="text-[15px] font-semibold tracking-tight">Sidenote</span>
+                <span className="rounded-md border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  Local
+                </span>
+              </span>
+            </div>
+            {open && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close navigation"
+                className="rounded-md p-1 text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground md:hidden"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          <nav className="flex flex-col gap-1.5">
+            {primaryNav.map(({ id, label, shortcut, icon: Icon }) => {
+              const active = activeTab === id
+              return (
+                <Tooltip key={id} label={label} shortcut={shortcut} side="right" disabled={open} fullWidth>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(id)}
+                    aria-label={open ? undefined : label}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex h-10 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
+                      active
+                        ? 'bg-[var(--bg-active-nav)] text-[var(--fg-active-nav)] font-semibold'
+                        : 'text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground',
+                    )}
+                  >
+                    <span className="flex w-10 shrink-0 items-center justify-center">
+                      <Icon size={16} />
+                    </span>
+                    <span
+                      aria-hidden={!open}
+                      className={cn(
+                        'truncate whitespace-nowrap pr-3 transition-[opacity,visibility] duration-150 motion-reduce:transition-none',
+                        open ? 'visible opacity-100' : 'invisible opacity-0',
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </button>
+                </Tooltip>
+              )
+            })}
+          </nav>
+        </div>
+
+        <div className="space-y-4 pt-6">
+          <div
+            aria-hidden={!open}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity,visibility] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
+              open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible pointer-events-none grid-rows-[0fr] opacity-0',
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="rounded-xl border bg-[var(--bg-card-inset)] p-3.5">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span>Setup checklist</span>
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    {doneCount}/{setupSteps.length}
+                  </span>
+                </div>
+                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent-toggle)] transition-[width] duration-200"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                <ul className="mt-3 space-y-1">
+                  {setupSteps.map((step) => (
+                    <li key={step.label}>
+                      <button
+                        type="button"
+                        onClick={() => onSelect(step.target)}
+                        className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left text-[11.5px] transition-colors hover:bg-[var(--bg-hover)]"
+                      >
+                        {step.done ? (
+                          <CheckCircle2 size={13} className="shrink-0 text-emerald-500" />
+                        ) : (
+                          <Circle size={13} className="shrink-0 text-muted-foreground/60" />
+                        )}
+                        <span className={cn(step.done ? 'text-foreground' : 'text-muted-foreground')}>
+                          {step.label}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            {footerNav.map(({ id, label, shortcut, icon: Icon }) => {
+              const active = activeTab === id
+              return (
+                <Tooltip key={id} label={label} shortcut={shortcut} side="right" disabled={open} fullWidth>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(id)}
+                    aria-label={open ? undefined : label}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex h-10 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
+                      active
+                        ? 'bg-[var(--bg-active-nav)] text-[var(--fg-active-nav)] font-semibold'
+                        : 'text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground',
+                    )}
+                  >
+                    <span className="flex w-10 shrink-0 items-center justify-center">
+                      <Icon size={16} />
+                    </span>
+                    <span
+                      aria-hidden={!open}
+                      className={cn(
+                        'truncate whitespace-nowrap pr-3 transition-[opacity,visibility] duration-150 motion-reduce:transition-none',
+                        open ? 'visible opacity-100' : 'invisible opacity-0',
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </button>
+                </Tooltip>
+              )
+            })}
+            {!open && (
+              <Tooltip label="Microphone off" side="right">
+                <div
+                  aria-label="Microphone off"
+                  className="mt-1 flex h-9 w-10 items-center justify-center rounded-lg text-muted-foreground/70"
+                >
+                  <MicOff size={15} />
+                </div>
+              </Tooltip>
+            )}
+          </div>
+        </div>
+      </aside>
+    </>
+  )
+}

@@ -4,17 +4,19 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 const button = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-40 disabled:pointer-events-none [&_svg]:size-4',
+  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground hover:bg-[#ffc685]',
-        secondary: 'bg-secondary text-foreground hover:bg-[#40403e]',
-        ghost: 'text-muted-foreground hover:text-foreground hover:bg-white/6',
+        primary: 'bg-[var(--bg-btn-primary)] text-[var(--fg-btn-primary)] font-semibold hover:bg-[var(--bg-btn-primary-hover)]',
+        secondary: 'border bg-card-elevated text-foreground hover:bg-secondary',
+        ghost: 'text-muted-foreground hover:text-foreground hover:bg-[var(--bg-hover)]',
+        outline: 'border border-[var(--border-strong)] bg-transparent text-foreground hover:bg-[var(--bg-hover)]',
       },
       size: {
-        default: 'h-10 px-4',
-        icon: 'size-9',
+        default: 'h-9 px-4',
+        sm: 'h-8 px-3 text-xs',
+        icon: 'size-8',
       },
     },
     defaultVariants: { variant: 'primary', size: 'default' },

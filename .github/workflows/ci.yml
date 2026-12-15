@@ -3,6 +3,7 @@ name: Verify desktop
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
   workflow_dispatch:
 
@@ -16,19 +17,80 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: rustup default stable
+      - name: Check synchronized versions and release ancestry
+        shell: pwsh
+        run: |
+          $version = node scripts/version.mjs
+          if ($LASTEXITCODE) { throw 'Versions disagree' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag must match app version' }
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE) { throw 'Release must be on main' }
+          }
       - run: npm ci
+      - name: Verify local English recognition with synthetic speech
+        run: |
+          npm run speech:setup
+          if ($LASTEXITCODE) { exit 1 }
+          npm run speech:test
       - run: npm run check
       - run: npm run test:e2e
       - run: npm run check:rust
-      - run: npm run tauri -- build --debug --no-bundle -- --locked
+      - run: npm run tauri -- build -- --locked
+      - name: Smoke test production executable and checksum installer
+        shell: pwsh
+        run: |
+          $dir = 'src-tauri/target/release'
+          $app = Start-Process "$dir/sidenote.exe" -WindowStyle Hidden -PassThru
+          try {
+            for ($i=0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 500
+              $app.Refresh()
+              if ($app.HasExited) { throw 'Unexpected startup exit' }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            if (!$app.MainWindowHandle -or !$app.Responding) { throw 'Window unavailable' }
+          } finally {
+            if (!$app.HasExited) { $null = $app.CloseMainWindow() }
+          }
+          $files = @(Get-ChildItem "$dir/bundle/nsis/*-setup.exe")
+          if ($files.Count -ne 1) { throw 'Expected one installer' }
+          $file = $files[0]
+          $hash = (Get-FileHash $file.FullName).Hash.ToLowerInvariant()
+          "$hash  $($file.Name)" | Set-Content "$($file.FullName).sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-production
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: windows
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-production
+      - name: Publish tested Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check *.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Sidenote $GITHUB_REF_NAME" --notes "Unsigned Windows x64 installer. Local speech models are a separate download." *.exe *.sha256

@@ -1,10 +1,34 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod audio;
 mod runtime;
 
 fn main() {
-    tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![runtime::runtime_info])
+    let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = {
+        use tauri::Manager;
+        builder
+            .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+            .manage(audio::Audio::default())
+            .on_page_load(|webview, _| webview.state::<audio::Audio>().stop())
+            .on_window_event(|window, event| {
+                if matches!(event, tauri::WindowEvent::Destroyed) {
+                    window.state::<audio::Audio>().stop();
+                }
+            })
+            .invoke_handler(tauri::generate_handler![
+                runtime::runtime_info,
+                audio::audio_sources,
+                audio::open_meet,
+                audio::audio_status,
+                audio::audio_control,
+            ])
+    };
+    #[cfg(not(windows))]
+    let builder = builder.invoke_handler(tauri::generate_handler![runtime::runtime_info]);
+    builder
         .run(tauri::generate_context!())
         .expect("could not start Sidenote");
 }

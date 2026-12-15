@@ -3,6 +3,7 @@ import { CircleHelp, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getRuntimeInfo } from '@/lib/runtime'
 import { Button } from './ui/button'
+import { Tooltip } from './ui/tooltip'
 
 export function About() {
   const [runtime, setRuntime] = useState('Checking runtime…')
@@ -13,19 +14,28 @@ export function About() {
   }, [])
   return (
     <Dialog.Root>
-      <Dialog.Trigger asChild>
-        <Button variant="ghost" size="icon" aria-label="About Sidenote"><CircleHelp /></Button>
-      </Dialog.Trigger>
+      <Tooltip label="About Sidenote" side="bottom">
+        <Dialog.Trigger asChild>
+          <Button variant="ghost" size="icon" aria-label="About Sidenote">
+            <CircleHelp />
+          </Button>
+        </Dialog.Trigger>
+      </Tooltip>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/65" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 w-[min(90vw,420px)] -translate-1/2 rounded-2xl border bg-card p-7 shadow-2xl">
-          <Dialog.Title className="text-xl font-semibold">About Sidenote</Dialog.Title>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
+        <Dialog.Content className="popover-surface fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6">
+          <Dialog.Title className="text-lg font-semibold">About Sidenote</Dialog.Title>
           <Dialog.Description className="my-4 text-sm leading-6 text-muted-foreground">
-            This offline demo uses built-in questions and sample answers. No microphone, meeting audio or AI service is connected. Practice progress clears when you leave a session.
+            Sidenote can measure playback from a selected Windows app. No microphone, transcription or AI service is connected.
           </Dialog.Description>
-          <p className="text-xs text-primary">{runtime}</p>
+          <div className="flex items-center justify-between rounded-xl border bg-card px-3.5 py-2.5 text-xs">
+            <span className="text-muted-foreground">Runtime</span>
+            <span className="font-medium text-foreground">{runtime}</span>
+          </div>
           <Dialog.Close asChild>
-            <Button className="absolute top-4 right-4" variant="ghost" size="icon" aria-label="Close"><X /></Button>
+            <Button className="absolute top-4 right-4" variant="ghost" size="icon" aria-label="Close">
+              <X />
+            </Button>
           </Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
