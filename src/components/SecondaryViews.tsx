@@ -14,9 +14,9 @@ export function SecondaryView({
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[22px] font-semibold tracking-tight">Keyboard controls</h2>
+            <h2 className="text-[22px] font-semibold tracking-tight">Keyboard shortcuts</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Windows overlay shortcuts work during a session even when another app has focus. Other shortcuts require Sidenote focus.
+              On Windows, you can use the overlay shortcuts while you’re in another app. For other shortcuts, switch to Sidenote.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={onReturnHome}>
@@ -25,14 +25,14 @@ export function SecondaryView({
         </div>
         <div className="divide-y rounded-2xl border bg-card">
           {[
-            ['Ctrl + Shift + F8', 'Focus the overlay, then use Tab and Enter to operate controls'],
+            ['Ctrl + Shift + F8', 'Switch to the overlay'],
             ['Ctrl + Shift + F9', 'Hide or show the overlay content'],
             ['Ctrl + Shift + F10 / F11', 'Scroll the overlay up or down'],
             ['Ctrl + B', 'Toggle sidebar'],
             ['Ctrl + 1 / 2 / 3 / 4', 'Switch between Home, Audio sources, Shortcuts, and Privacy'],
             ['Tab / Shift + Tab', 'Move between controls'],
             ['Enter / Space', 'Activate the focused control'],
-            ['Escape', 'Hide the focused answer overlay or dismiss a dialog'],
+            ['Escape', 'Dismiss a dialog, cancel an edit or hide the overlay'],
           ].map(([keys, desc]) => (
             <div key={keys} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <span className="text-sm text-muted-foreground">{desc}</span>
@@ -50,7 +50,7 @@ export function SecondaryView({
         <div>
           <h2 className="text-[22px] font-semibold tracking-tight">Privacy &amp; safety</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Core guarantees from the Sidenote product and architecture specs.
+            See when Sidenote listens, what it saves and how to check screen sharing.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={onReturnHome}>
@@ -59,9 +59,9 @@ export function SecondaryView({
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { icon: MicOff, title: 'No passive capture', body: 'Microphone stays off; selected source requires explicit start.' },
-          { icon: EyeOff, title: 'Screen sharing', body: 'This window may be visible when sharing your screen.' },
-          { icon: Lock, title: 'Local storage', body: 'Desktop saves briefs, résumés, agent profiles and preferences. Live audio, transcripts and answers are not saved.' },
+          { icon: MicOff, title: 'Meeting audio', body: 'You choose which app to listen to and when to start. Your microphone stays off.' },
+          { icon: EyeOff, title: 'Screen sharing', body: 'Others may see the overlay. Test screen sharing with another participant before your interview.' },
+          { icon: Lock, title: 'Local storage', body: 'The desktop app saves meeting details, résumés, agent profiles and preferences on this device. It doesn’t save audio, transcripts or answers.' },
         ].map(({ icon: Icon, title, body }) => (
           <div key={title} className="rounded-2xl border bg-card p-4">
             <Icon size={16} className="text-muted-foreground" />
@@ -72,7 +72,7 @@ export function SecondaryView({
       </div>
       <div className="flex items-center gap-2.5 rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
         <ShieldCheck size={15} className="shrink-0 text-muted-foreground" />
-        <span>Transcription and optional AI answers run locally. Review suggestions before using them.</span>
+        <span>Transcription and AI run on your device. Get permission before using them in a meeting.</span>
       </div>
     </div>
   )

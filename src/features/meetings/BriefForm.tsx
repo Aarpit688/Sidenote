@@ -39,7 +39,7 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
       const resume = await readResume(file)
       setDraft(previous => ({ ...previous, resume }))
     } catch {
-      setError('Could not read the résumé. Use a text-based PDF up to 20 pages or a TXT file under 5 MB, or paste the text.')
+      setError('We couldn’t read this file. Paste your résumé or upload a TXT file or text-based PDF (up to 5 MB and 20 pages).')
     } finally {
       setImporting(false)
     }
@@ -60,7 +60,7 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
     try {
       onPrepared(await prepare(brief, meeting?.id))
     } catch {
-      setError('Could not save this brief. Check disk access and try again.')
+      setError('We couldn’t save this meeting. Check your available disk space and try again.')
       setSaving(false)
     }
   }
@@ -70,14 +70,14 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
       <div className="border-b px-6 py-5">
         <Dialog.Title className="text-lg font-semibold">{meeting ? 'Edit meeting' : 'New meeting'}</Dialog.Title>
         <Dialog.Description className="mt-1 text-xs leading-5 text-muted-foreground">
-          Create a local interview brief. No call is scheduled. {isTauri() ? 'Your brief and résumé stay on this device until deleted.' : 'Browser previews clear on reload.'}
+          Add the role and your experience to personalize your answers. {isTauri() ? 'Your details stay on this device until you delete the meeting.' : 'Refreshing this page clears your details.'}
         </Dialog.Description>
       </div>
       <div className="grid gap-4 overflow-y-auto px-6 py-5 text-[13px] font-medium sm:grid-cols-2">
         <label>Job role<input {...field('role')} maxLength={120} placeholder="Backend engineer" /></label>
         <label>Company (optional)<input {...field('company')} maxLength={100} /></label>
         <label className="sm:col-span-2">Job description
-          <textarea {...field('description')} rows={3} maxLength={20000} placeholder="Paste the responsibilities and requirements" />
+          <textarea {...field('description')} rows={3} maxLength={20000} placeholder="Paste the job description, including responsibilities and requirements" />
         </label>
         <label>Required skills<input {...field('skills')} maxLength={800} placeholder="Python, SQL, AWS" /></label>
         <label>Required experience<input {...field('experience')} maxLength={300} placeholder="3+ years in backend development" /></label>
@@ -91,18 +91,18 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
                 if (file) void importFile(file)
               }} />
             <Button type="button" variant="outline" size="sm" disabled={importing} onClick={() => upload.current?.click()}>
-              <Paperclip /> {importing ? 'Reading file…' : 'Import PDF or TXT'}
+              <Paperclip /> {importing ? 'Importing…' : 'Import PDF or TXT'}
             </Button>
           </div>
           <textarea id="resume" {...field('resume')} readOnly={importing} rows={5} maxLength={resumeLimit}
-            spellCheck={false} placeholder="Paste your résumé or import a file above. Review the text before preparing." />
+            spellCheck={false} placeholder="Paste your résumé here or import a PDF or TXT file." />
         </div>
       </div>
       <div className="border-t px-6 py-4">
         {error && <p role="alert" className="mb-3 text-sm text-red-400">{error}</p>}
         <div className="flex items-center justify-end gap-2">
           <Button type="button" variant="ghost" disabled={saving} onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={importing || saving}>Prepare meeting <ArrowRight /></Button>
+          <Button type="submit" disabled={importing || saving}>Save meeting <ArrowRight /></Button>
         </div>
       </div>
     </form>

@@ -20,7 +20,7 @@ export function Context({ meeting }: { meeting: Meeting }) {
         <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{brief.description}</p>
       </details>
       <div>
-        <h3 className="mb-1.5 font-medium">Skills mentioned in your résumé</h3>
+        <h3 className="mb-1.5 font-medium">Required skills in your résumé</h3>
         {mentioned.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {mentioned.map(skill => (
@@ -30,14 +30,14 @@ export function Context({ meeting }: { meeting: Meeting }) {
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground">No exact mentions found</p>
+          <p className="text-muted-foreground">None of the required skills appear by name in your résumé.</p>
         )}
         {missing.length > 0 && <p className="mt-2.5 text-muted-foreground">
-          <span className="font-medium text-foreground">Check separately</span> · {missing.map(skill => skill.name).join(', ')}
+          <span className="font-medium text-foreground">Not listed by name</span> · {missing.map(skill => skill.name).join(', ')}
         </p>}
       </div>
       <div className="border-t pt-4">
-        <h3 className="mb-2 font-medium">Relevant résumé excerpts</h3>
+        <h3 className="mb-2 font-medium">Relevant experience</h3>
         <label className="mb-3 flex items-center gap-2 rounded-lg border bg-card px-3 focus-within:border-[var(--border-strong)]">
           <Search size={14} className="shrink-0 text-muted-foreground" />
           <input type="search" aria-label="Search this résumé" placeholder="Search this résumé" value={query}
@@ -46,7 +46,7 @@ export function Context({ meeting }: { meeting: Meeting }) {
         </label>
         <ul className="space-y-2 text-muted-foreground" aria-live="polite">
           {matches.map(line => <li key={line} className="border-l-2 border-[var(--border-strong)] pl-3">{line}</li>)}
-          {!matches.length && <li>No matching résumé text. Try another keyword.</li>}
+          {!matches.length && <li>No matches found. Try a different keyword.</li>}
         </ul>
       </div>
     </div>

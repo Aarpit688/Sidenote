@@ -186,9 +186,9 @@ export function App() {
             key={activeTab}
             className="view-enter mx-auto max-w-[1040px] px-5 py-7 sm:px-8 sm:py-8"
           >
-            {failed && <p role="alert" className="mb-4 text-sm">Settings could not be saved. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
-            {unfinished && <p role="alert" className="mb-4 text-sm">Could not move the meeting to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
-            {restoreError && <p role="alert" className="mb-4 text-sm">Window settings could not be fully restored. Restart Sidenote to reset them.</p>}
+            {failed && <p role="alert" className="mb-4 text-sm">We couldn’t save your changes. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
+            {unfinished && <p role="alert" className="mb-4 text-sm">Your meeting ended, but we couldn’t move it to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
+            {restoreError && <p role="alert" className="mb-4 text-sm">Restart Sidenote to restore your window settings.</p>}
             {activeTab === 'home' ? (
               <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />
             ) : activeTab === 'meetings' ? (

@@ -20,7 +20,7 @@ export function Home({ onAudioSources, activate }: {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[22px] font-semibold tracking-tight">Welcome back</h2>
+        <h2 className="text-[22px] font-semibold tracking-tight">Home</h2>
         <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
           <MicOff size={12} /> Microphone off
         </span>
@@ -31,10 +31,10 @@ export function Home({ onAudioSources, activate }: {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="max-w-md">
                 <h1>
-                  Interview <em>workspace</em>
+                  Your <em>meetings</em>
                 </h1>
                 <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-                  {phase === 'idle' ? 'Meeting audio is off.' : 'Meeting audio · ' + status}
+                  {phase === 'idle' ? 'Choose an audio source for live interview questions.' : 'Meeting audio · ' + status}
                 </p>
               </div>
               <Button onClick={onAudioSources} className="shrink-0 self-start sm:self-center">
@@ -80,7 +80,7 @@ export function Home({ onAudioSources, activate }: {
                         <span className="min-w-0 flex-1 space-y-1">
                           <span className="block truncate text-sm font-medium">{meeting.brief.role}</span>
                           <span className="block truncate text-xs text-muted-foreground">
-                            {[meeting.brief.company, meeting.brief.experience].filter(Boolean).join(' · ') || 'Local brief'}
+                            {[meeting.brief.company, meeting.brief.experience].filter(Boolean).join(' · ') || 'Interview'}
                           </span>
                           {matched.length > 0 && (
                             <span className="flex flex-wrap gap-1 pt-0.5">
@@ -114,23 +114,23 @@ export function Home({ onAudioSources, activate }: {
             ) : (
               <div className="py-10 text-center">
                 <p className="text-sm font-medium text-foreground">
-                  {meetingTab === 'today' ? 'No live meetings connected' : 'No stored session history'}
+                  {meetingTab === 'today' ? 'No meetings yet' : 'No past meetings yet'}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {meetingTab === 'today'
-                    ? 'Prepare a meeting brief to preview talking points in the overlay.'
-                    : 'Ended meetings appear here. Reopen a brief to review or delete it.'}
+                    ? 'Add the job description and your résumé to get answers tailored to the role.'
+                    : 'When you end a meeting, you’ll find it here. You can reopen it anytime.'}
                 </p>
                 {meetingTab === 'today' && (
                   <Button variant="secondary" size="sm" className="mt-4" onClick={() => setDialog('new')}>
-                    Prepare a brief
+                    Create a meeting
                   </Button>
                 )}
               </div>
             )}
 
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{isTauri() ? 'Briefs are saved on this device.' : 'Briefs clear when this page reloads.'}</span>
+            <span>{isTauri() ? 'Meetings are saved on this device.' : 'Refreshing this page clears your meetings.'}</span>
             <span className="inline-flex items-center gap-1.5">Capture {status.toLowerCase()}</span>
           </div>
         </section>

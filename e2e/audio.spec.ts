@@ -79,7 +79,7 @@ test('simulated desktop capture requires consent, shows levels and stops on over
     'Job role': 'Engineer', 'Job description': 'Build products', 'Required skills': 'SQL',
     'Required experience': 'Two years', 'Résumé': 'Built SQL reports.',
   })) await page.getByLabel(label, { exact: true }).fill(value)
-  await button('Prepare meeting').click()
+  await button('Save meeting').click()
   const ai = page.getByRole('checkbox', { name: /Use local AI/ })
   await expect(ai).not.toBeChecked()
   await ai.check()

@@ -9,19 +9,19 @@ type Status = { speech?: boolean; question?: string | null; phase: Phase; source
 const idle: Status = { speech: false, question: null, phase: 'idle', source: null, level: 0, error: null }
 
 const messages: Record<string, string> = {
-  permission: 'Confirm permission before starting.',
-  chrome_missing: 'Chrome is unavailable. Install Chrome to use Meet.',
-  launch_failed: 'Could not open the dedicated Meet window. Close any previous Sidenote Meet window and retry.',
-  source_lost: 'The selected app closed. Refresh and select a source again.',
-  unavailable: 'Windows could not open this audio stream. Check the app and Windows Audio service.',
-  stream_lost: 'The audio stream stopped. Check the selected app and start again.',
-  disconnected: 'The audio controls disconnected. Start a new session.',
+  permission: 'Confirm you have permission to capture meeting audio.',
+  chrome_missing: 'Install Google Chrome to open Meet from Sidenote.',
+  launch_failed: 'We couldn’t open Meet. Close any Meet window opened by Sidenote and try again.',
+  source_lost: 'The meeting app closed. Reopen it, then select Refresh.',
+  unavailable: 'Windows couldn’t start capture. Check that your meeting app is playing audio and try again.',
+  stream_lost: 'Audio stopped. Check your meeting app and restart capture.',
+  disconnected: 'Sidenote lost the audio connection. Restart capture.',
   busy: 'Stop the current session before choosing a new source.',
 }
 
 export function message(code: unknown) {
   return typeof code === 'string' && Object.hasOwn(messages, code)
-    ? messages[code] : 'Audio controls are unavailable. Stop and retry.'
+    ? messages[code] : 'Audio controls are unavailable. Restart Sidenote and try again.'
 }
 
 export const sourceName = (source: Source) => source.kind === 'meet' ? 'Google Meet' : 'Zoom'

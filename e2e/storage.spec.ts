@@ -49,7 +49,7 @@ test('desktop migrates overlay preferences and restores agent, checklist and mee
     'Job role': 'Analyst', 'Job description': 'Reporting', 'Required skills': 'SQL',
     'Required experience': 'Three years', 'Résumé': 'Built SQL reports. Led onboarding.',
   })) await page.getByLabel(name, { exact: true }).fill(value)
-  await button('Prepare meeting').click()
+  await button('Save meeting').click()
   await expect(button('Activate')).toBeVisible()
   await page.reload()
   await expect(button('Switch to dark theme')).toBeVisible()
@@ -59,14 +59,14 @@ test('desktop migrates overlay preferences and restores agent, checklist and mee
   await expect(page.getByText('Led onboarding.')).toBeVisible()
   await button('Delete').click()
   await button('Delete meeting').click()
-  await expect(page.getByRole('alert')).toContainText('Could not delete')
+  await expect(page.getByRole('alert')).toContainText('couldn’t delete')
   rejectDelete = false
   await button('Delete meeting').click()
   await expect(button('Delete meeting')).toHaveCount(0)
   await page.getByRole('button', { name: /^past$/i }).click()
   await expect.poll(() => preferences?.tab).toBe('past')
   await page.reload()
-  await expect(page.getByText('No stored session history')).toBeVisible()
+  await expect(page.getByText('No past meetings yet')).toBeVisible()
   expect(meetings.size).toBe(0)
 })
 
@@ -94,7 +94,7 @@ test('failed workspace open keeps the legacy settings intact until a successful 
     })
   }, key)
   await page.goto('/')
-  await expect(page.getByRole('alert')).toContainText('Could not open')
+  await expect(page.getByRole('alert')).toContainText('couldn’t open')
   await expect(page.getByRole('button', { name: 'New meeting' })).toHaveCount(0)
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toContain('47')
   await page.getByRole('button', { name: 'Retry' }).click()

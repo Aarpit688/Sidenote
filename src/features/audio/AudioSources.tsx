@@ -50,10 +50,10 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
   }, [supported, refresh])
 
   const readinessHint = !selected
-    ? 'Select a meeting source in Step 2 first.'
+    ? 'Select an audio source to continue.'
     : !consent
-      ? 'Confirm permission above to enable capture.'
-      : 'Ready to measure playback levels locally.'
+      ? 'Confirm you have permission to start.'
+      : 'Ready to start capture.'
 
   return (
     <div className="space-y-6">
@@ -61,7 +61,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
         <div>
           <h2 className="text-[22px] font-semibold tracking-tight">Audio sources</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose a meeting window to monitor locally, then verify your screen-share visibility.
+            Choose where Sidenote listens and test what others can see when you share your screen.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={back}>Back to Home</Button>
@@ -72,9 +72,9 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
           <div className="flex items-center gap-2.5">
             <Headphones size={17} className="text-muted-foreground" />
             <div>
-              <h3 className="text-sm font-semibold">Meeting playback</h3>
+              <h3 className="text-sm font-semibold">Meeting audio</h3>
               <p className="text-xs text-muted-foreground">
-                Measures playback from one app only — microphone stays off.
+                Sidenote listens to the app you choose. Your microphone stays off.
               </p>
             </div>
           </div>
@@ -97,12 +97,12 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
         </div>
 
         {supported === null ? (
-          <p className="text-sm text-muted-foreground">Checking desktop support…</p>
+          <p className="text-sm text-muted-foreground">Checking audio availability…</p>
         ) : !supported ? (
           <div className="rounded-xl border bg-workspace p-4 text-sm text-muted-foreground">
-            <p className="font-medium text-foreground">Desktop app required for audio capture</p>
+            <p className="font-medium text-foreground">Capture meeting audio on Windows</p>
             <p className="mt-1 text-xs leading-5">
-              Playback capture requires the Windows desktop app. The browser preview has no audio access.
+              Open Sidenote for Windows to capture meeting audio. You can still try the overlay here.
             </p>
           </div>
         ) : idle ? (
@@ -122,7 +122,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                      Launches an isolated Chrome window so your regular browser tabs and audio stay excluded.
+                      Join your call in the separate Chrome window. Keep other tabs in your usual browser window.
                     </p>
                   </div>
                   {!hasMeet && (
@@ -141,7 +141,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                      For Zoom, open the desktop app and choose Refresh to detect its audio stream.
+                      Open Zoom on your desktop, then select Refresh.
                     </p>
                   </div>
                 </div>
@@ -152,7 +152,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                   <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-[11px]">2</span>
-                  <span>Select which window to monitor</span>
+                  <span>Choose an audio source</span>
                 </div>
                 {available.length > 0 && (
                   <span className="text-xs text-muted-foreground">
@@ -188,7 +188,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                           <span>
                             <span className="font-medium text-foreground">{sourceName(item)}</span>
                             <span className="block text-xs text-muted-foreground">
-                              {item.kind === 'meet' ? 'Isolated Chrome meeting window' : 'Zoom desktop client'}
+                              {item.kind === 'meet' ? 'Separate Chrome window' : 'Zoom desktop app'}
                             </span>
                           </span>
                         </span>
@@ -208,11 +208,11 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed bg-workspace px-4 py-6 text-center">
-                  <p className="text-sm font-medium text-foreground">No meeting windows detected</p>
+                  <p className="text-sm font-medium text-foreground">No meeting apps found</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {loading
                       ? 'Scanning for Google Meet and Zoom…'
-                      : 'Click Open Meet above or launch Zoom, then click Refresh.'}
+                      : 'Select Open Meet, or open Zoom and select Refresh.'}
                   </p>
                 </div>
               )}
@@ -221,13 +221,13 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
             <div className="space-y-3 rounded-xl border bg-workspace p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-[11px]">3</span>
-                <span>Confirm scope &amp; start</span>
+                <span>Review and start</span>
               </div>
 
               <div className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
                 <Info size={14} className="mt-0.5 shrink-0" />
                 <p>
-                  Sidenote measures all sound from the selected app and its child processes, including notifications and shared media. Local English transcription runs when the speech runtime is installed. No microphone access, recordings or cloud requests.
+                  Sidenote captures all audio from the selected app, including notifications and shared media. If installed, the English speech model transcribes it on this device. Sidenote doesn’t save audio or send it to the cloud.
                 </p>
               </div>
 
@@ -239,7 +239,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                   checked={consent}
                   onChange={event => setConsent(event.target.checked)}
                 />
-                <span>I have permission to process and locally transcribe this meeting’s audio.</span>
+                <span>I have permission to capture and transcribe this meeting’s audio.</span>
               </label>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -293,8 +293,8 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
               </div>
 
               <p className="text-xs leading-5 text-muted-foreground">
-                {phase === 'live' && (speech ? 'Local English transcription active. Activate a meeting to see detected questions.' : 'Levels only. Local transcription is unavailable.')}
-                {phase === 'paused' && 'Capture released. Resume reconnects to this source only.'}
+                {phase === 'live' && (speech ? 'Transcribing in English. Activate a meeting to see questions in the overlay.' : 'Audio levels are available, but transcription is off.')}
+                {phase === 'paused' && 'Audio capture is paused. Resume to reconnect to the same app.'}
                 {phase === 'starting' && 'Connecting to the selected app…'}
               </p>
             </div>
@@ -315,7 +315,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                 {error ? 'Reset' : 'Stop'}
               </Button>
               <span className="text-xs text-muted-foreground">
-                Stop releases audio capture and returns to source selection.
+                Stop capture to choose a different app.
               </span>
             </div>
           </div>
@@ -327,17 +327,17 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-6">
         <div className="max-w-lg space-y-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold">Screen-share check</h3>
+            <h3 className="text-sm font-semibold">Screen sharing</h3>
             <span className="rounded-md border bg-workspace px-2 py-0.5 text-[11px] text-muted-foreground">
-              Preflight test
+              Before you share
             </span>
           </div>
           <p className="text-xs leading-5 text-muted-foreground">
-            Preview the meeting overlay with a sample answer. Ask another participant whether they can see the overlay or its timer while you share.
+            Share your screen with a test partner. Ask if they can see the sample answer or timer.
           </p>
           {!idle && (
             <p className="pt-1 text-xs text-muted-foreground">
-              Stop active audio capture above before running the screen-share check.
+              Stop audio capture to test the overlay.
             </p>
           )}
         </div>
@@ -347,7 +347,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
           onClick={() => {
             setLoading(true)
             void preflight().catch(() => {
-              setIssue('Could not open the test overlay.')
+              setIssue('We couldn’t open the test overlay. Please try again.')
               setLoading(false)
             })
           }}

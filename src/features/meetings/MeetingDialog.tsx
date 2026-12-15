@@ -50,7 +50,7 @@ export function MeetingDialog({ initial, close, activate }: {
               <div className="border-b px-6 py-5 pr-12">
                 <Dialog.Title className="break-words text-lg font-semibold">{meeting.brief.role}</Dialog.Title>
                 <Dialog.Description className="mt-1 break-words text-xs leading-5 text-muted-foreground">
-                  {meeting.brief.company && meeting.brief.company + ' · '}Activate opens the overlay. Start permitted transcription separately in Audio sources.
+                  {meeting.brief.company && meeting.brief.company + ' · '}Select Activate to open the overlay. For live questions, start capture in Audio sources first.
                 </Dialog.Description>
               </div>
               <div className="overflow-y-auto px-6 py-5">
@@ -59,8 +59,8 @@ export function MeetingDialog({ initial, close, activate }: {
               <div className="border-t px-6 py-4">
                 {confirmDelete ? (
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    <span className="mr-auto text-sm">Delete this meeting and résumé?</span>
-                    {deleteError && <p role="alert">Could not delete this meeting. Try again.</p>}
+                    <span className="mr-auto text-sm">Permanently delete this meeting and its saved résumé?</span>
+                    {deleteError && <p role="alert">We couldn’t delete this meeting. Please try again.</p>}
                     <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</Button>
                     <Button variant="secondary" disabled={busy} onClick={async () => {
                       setBusy(true)
@@ -79,11 +79,11 @@ export function MeetingDialog({ initial, close, activate }: {
                       <label className="mb-3 flex items-center gap-2 text-xs">
                         <input type="checkbox" disabled={!available} checked={localAI}
                           onChange={event => setLocalAI(event.target.checked)} />
-                        {available ? 'Use local AI for this meeting. Check drafts for accuracy.' : 'Local AI unavailable. Run npm run answers:setup to install it.'}
+                        {available ? 'Use local AI to draft answers for this meeting. Review them for accuracy.' : 'The local AI model isn’t installed. You can still use answers based on your résumé.'}
                       </label>
                     )}
-                    <p className="mb-3 text-xs text-muted-foreground">The overlay may appear in a screen share. Activate only where assistance is permitted.</p>
-                    {error && <p role="alert" className="mb-3 text-sm text-red-400">Could not open the overlay. Your brief is still available.</p>}
+                    <p className="mb-3 text-xs text-muted-foreground">Only use Sidenote with permission. Others may see the overlay when you share your screen.</p>
+                    {error && <p role="alert" className="mb-3 text-sm text-red-400">We couldn’t open the overlay. Your meeting is saved. Try again.</p>}
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="icon" aria-label="Delete" disabled={busy} onClick={() => setConfirmDelete(true)}><Trash2 /></Button>
                       <Button variant="secondary" disabled={busy} onClick={() => setEditing(true)}><Pencil /> Edit</Button>

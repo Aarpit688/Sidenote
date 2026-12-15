@@ -62,22 +62,22 @@ export function AccountPopover({
               <User size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">Candidate</p>
-              <p className="truncate text-xs text-muted-foreground">Local workspace · No account</p>
+              <p className="truncate text-sm font-semibold">My workspace</p>
+              <p className="truncate text-xs text-muted-foreground">No sign-in required</p>
             </div>
             <span className="rounded-md border bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              Offline
+              Local
             </span>
           </div>
 
           <div className="border-t px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-medium">Local meeting briefs</p>
+                <p className="text-xs font-medium">Meeting details</p>
                 <p className="text-[11px] text-muted-foreground">{isTauri() ? 'Saved on this device' : 'Cleared on reload'}</p>
               </div>
               <span className="inline-flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-[11px] font-medium">
-                <EyeOff size={12} /> Safe mode
+                <EyeOff size={12} /> Private
               </span>
             </div>
           </div>
@@ -92,7 +92,7 @@ export function AccountPopover({
               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
             >
               <ShieldCheck size={14} className="text-muted-foreground" />
-              Privacy &amp; safety rules
+              Privacy &amp; safety
             </button>
           </div>
         </div>
@@ -138,9 +138,9 @@ export function NotificationsPopover() {
             <div className="mb-3 flex size-12 items-center justify-center rounded-full border bg-card text-muted-foreground">
               <Bell size={18} />
             </div>
-            <p className="text-sm font-semibold">You&apos;re all caught up!</p>
+            <p className="text-sm font-semibold">No new notifications</p>
             <p className="mt-1 max-w-[220px] text-xs leading-5 text-muted-foreground">
-              Local capture alerts and preflight reminders will appear here.
+              You’re all caught up.
             </p>
           </div>
         </div>

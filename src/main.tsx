@@ -14,7 +14,7 @@ async function start() {
     root.render(<StrictMode><App /></StrictMode>)
   } catch {
     root.render(<main className="grid h-dvh place-content-center gap-3 text-center">
-      <p role="alert">Could not open your local workspace. Check your Windows account and disk access.</p>
+      <p role="alert">We couldn’t open your workspace. Check that you’re using the same Windows account and try again.</p>
       <button type="button" className="rounded-lg border p-2" onClick={() => void start()}>Retry</button>
     </main>)
   }

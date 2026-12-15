@@ -190,7 +190,7 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
               <span data-tauri-drag-region>{collapsed ? 'Overlay hidden' : appearance.showRole && (title ?? meeting.brief.role)}</span>
             </div>
             {generated && <span className="overlay-ai-status text-xs" role="status">
-              {generated.phase === 'writing' ? 'Drafting…' : generated.phase === 'ready' ? 'AI draft' : 'Brief only'}
+              {generated.phase === 'writing' ? 'Drafting…' : generated.phase === 'ready' ? 'AI draft' : 'AI unavailable'}
             </span>}
             <CaptureControls compact />
             <div className="overlay-actions">

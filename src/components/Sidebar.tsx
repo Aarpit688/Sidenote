@@ -64,9 +64,9 @@ export function Sidebar({
   onCloseMobile: () => void
 }) {
   const setupSteps: Array<{ label: string; done: boolean; target: NavTab }> = [
-    { label: 'Review privacy rules', done: checklist.privacyReviewed, target: 'privacy' },
-    { label: 'Test audio isolation', done: checklist.audioTested, target: 'meetings' },
-    { label: 'Screen-share preflight', done: checklist.shareVerified, target: 'meetings' },
+    { label: 'Review privacy & safety', done: checklist.privacyReviewed, target: 'privacy' },
+    { label: 'Check meeting audio', done: checklist.audioTested, target: 'meetings' },
+    { label: 'Test screen sharing', done: checklist.shareVerified, target: 'meetings' },
   ]
   const doneCount = setupSteps.filter((step) => step.done).length
   const progressPercent = Math.round((doneCount / setupSteps.length) * 100)
