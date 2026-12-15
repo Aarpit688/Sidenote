@@ -1,0 +1,76 @@
+import { Pause, Play, Square } from 'lucide-react'
+import { Tooltip } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
+import { phaseLabel, sourceName, useAudio } from './audio'
+
+export function CaptureControls({ compact = false }: { compact?: boolean }) {
+  const { source, phase, busy, level, error, control } = useAudio()
+  if (phase === 'idle') return null
+
+  const paused = phase === 'paused'
+  const label = paused ? 'Resume capture' : 'Pause capture'
+  const button = 'grid size-6 place-items-center rounded-md hover:bg-current/10 disabled:opacity-40'
+
+  return (
+    <div
+      className={cn(
+        'flex shrink-0 items-center gap-1.5 text-xs',
+        !compact && 'rounded-lg border bg-card px-2.5 py-1',
+      )}
+      aria-label="Meeting audio"
+      role="group"
+    >
+      <span className={phase === 'live' ? 'size-2 rounded-full bg-emerald-500' : 'size-2 rounded-full bg-amber-500'} />
+      <span title={error ?? undefined} role="status" className="font-medium">
+        {!compact && source && sourceName(source) + ' · '}{phaseLabel[phase]}
+      </span>
+      {phase === 'live' && (
+        <span
+          role="meter"
+          aria-label="Playback level"
+          aria-valuenow={level}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="mx-0.5 flex items-center gap-0.5"
+        >
+          {Array.from({ length: 8 }, (_, index) => {
+            const active = level >= (index + 1) * 12
+            return (
+              <span
+                key={index}
+                className={cn(
+                  'block h-2.5 w-1 rounded-xs transition-colors duration-100',
+                  active ? 'bg-emerald-500' : 'bg-current/15',
+                )}
+              />
+            )
+          })}
+        </span>
+      )}
+      {(phase === 'live' || paused) && (
+        <Tooltip label={label} side="bottom">
+          <button
+            type="button"
+            className={button}
+            aria-label={label}
+            disabled={busy}
+            onClick={() => void control(paused ? 'resume' : 'pause', undefined, paused)}
+          >
+            {paused ? <Play size={12} /> : <Pause size={12} />}
+          </button>
+        </Tooltip>
+      )}
+      <Tooltip label={error ? 'Dismiss audio error' : 'Stop capture'} side="bottom">
+        <button
+          type="button"
+          className={button}
+          aria-label={error ? 'Dismiss audio error' : 'Stop capture'}
+          disabled={busy}
+          onClick={() => void control('stop')}
+        >
+          <Square size={11} />
+        </button>
+      </Tooltip>
+    </div>
+  )
+}

@@ -1,0 +1,513 @@
+/* Only the active overlay window lets the desktop show through. */
+html:has(.overlay-stage[data-desktop="true"]),
+body:has(.overlay-stage[data-desktop="true"]) {
+  background: transparent;
+  color-scheme: normal;
+  overflow: hidden;
+}
+
+.overlay-stage {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+
+.overlay-card {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--overlay-width), 94vw);
+  max-height: min(var(--overlay-height), 94dvh);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 14px;
+  background: rgb(21 21 20 / 92%);
+  color: #f5f3ee;
+  user-select: none;
+  overflow: hidden;
+}
+
+.overlay-stage[data-desktop="true"] .overlay-card {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.meeting-overlay {
+  color-scheme: dark;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 36%);
+  backdrop-filter: blur(16px);
+}
+
+.meeting-overlay[data-border="false"] {
+  border-color: transparent;
+}
+
+.meeting-overlay[data-shaded="true"] header,
+.meeting-overlay[data-shaded="true"] .overlay-edit-form {
+  background: rgb(15 16 18 / 88%);
+}
+
+.meeting-overlay header {
+  flex: none;
+}
+
+.overlay-bar,
+.overlay-actions,
+.overlay-grip,
+.overlay-options,
+.overlay-tabs,
+.overlay-settings label,
+.overlay-font,
+.overlay-edit-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overlay-bar {
+  padding: 7px 10px;
+  cursor: grab;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.meeting-overlay[data-hidden="true"] .overlay-bar {
+  min-height: 54px;
+}
+
+.overlay-grip {
+  min-width: 24px;
+  flex: 1;
+  color: #f1f0ed;
+}
+
+.overlay-grip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meeting-overlay svg {
+  pointer-events: none;
+  flex: none;
+}
+
+.overlay-grip svg {
+  color: #c9c9c8;
+}
+
+.overlay-actions {
+  gap: 3px;
+}
+
+.meeting-overlay button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 7px;
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+
+.meeting-overlay button:hover,
+.meeting-overlay button[aria-expanded="true"] {
+  background: rgb(255 255 255 / 14%);
+}
+
+.meeting-overlay button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.overlay-actions button:first-child[aria-expanded] {
+  font-size: 16px;
+  letter-spacing: -.035em;
+}
+
+.meeting-overlay .overlay-end {
+  margin-left: 4px;
+  padding-inline: 12px;
+  background: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+}
+
+.meeting-overlay .overlay-end:hover {
+  background: #ab3831;
+}
+
+.overlay-settings {
+  display: grid;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px 16px 14px;
+  background: #202123;
+  color: #f5f3ee;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  accent-color: #f5f3ee;
+}
+
+.overlay-tabs {
+  gap: 2px;
+  padding-bottom: 6px;
+}
+
+.overlay-tabs button:last-child {
+  margin-left: auto;
+  color: #c6c6c6;
+}
+
+.overlay-tabs button[aria-pressed="true"] {
+  background: #ffffff20;
+  color: white;
+}
+
+.overlay-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.overlay-options button,
+.overlay-options select {
+  box-shadow: inset 0 0 0 1px #ffffff38;
+}
+
+.overlay-options select {
+  min-height: 32px;
+  border-radius: 7px;
+  background: #161719;
+  padding: 0 8px;
+}
+
+.overlay-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 5px 20px;
+}
+
+.overlay-settings label,
+.overlay-settings input,
+.overlay-settings select {
+  cursor: pointer;
+}
+
+.overlay-settings input[type="range"] {
+  min-width: 40px;
+  flex: 1;
+  width: 0;
+  height: 22px;
+}
+
+.overlay-slider span {
+  min-width: 43px;
+  text-align: right;
+  color: #d2d2d2;
+}
+
+.overlay-settings input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+}
+
+.overlay-settings input[type="color"] {
+  width: 26px;
+  height: 28px;
+}
+
+.overlay-settings input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #ffffff50;
+  border-radius: 5px;
+}
+
+.overlay-font {
+  gap: 3px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 25%);
+}
+
+.overlay-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 40%) transparent;
+}
+
+.overlay-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--overlay-padding) * .7);
+  padding: calc(var(--overlay-padding) * .8) var(--overlay-padding) var(--overlay-padding);
+  font-family: var(--overlay-font);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+  overflow-wrap: anywhere;
+}
+
+.meeting-overlay .overlay-question {
+  margin: -6px -8px;
+  padding: 6px 8px;
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #e5e5e4;
+}
+
+.overlay-question span {
+  flex: 1;
+  text-wrap: pretty;
+}
+
+.overlay-question svg {
+  margin-top: 3px;
+}
+
+.overlay-response {
+  position: relative;
+  min-width: 0;
+  padding-right: 24px;
+}
+
+.overlay-response button {
+  position: absolute;
+  top: -3px;
+  right: -10px;
+  opacity: 0;
+  background: #252629;
+  color: white;
+}
+
+.overlay-response:hover button,
+.overlay-response button:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .overlay-response button {
+    opacity: 1;
+  }
+}
+
+.overlay-response button:hover {
+  background: #3c3e42;
+}
+
+.meeting-overlay[data-marker="false"] .overlay-answer {
+  padding-left: 0;
+}
+
+.overlay-answer {
+  position: relative;
+  padding-left: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+
+.overlay-answer > * + * { margin-top: .65em; }
+.overlay-answer :is(ul, ol) {
+  text-align: left;
+  padding-left: 1.35em;
+  list-style: disc;
+}
+.overlay-answer ol { list-style: decimal; }
+.overlay-answer li + li { margin-top: .36em; }
+.overlay-answer li::marker { color: var(--overlay-accent); }
+.overlay-answer :is(p, li, td, th) code {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 4px;
+  padding: .08em .25em;
+  font-size: .9em;
+}
+.snippet, .comparison {
+  text-align: left;
+  letter-spacing: normal;
+  border-radius: 9px;
+  font-size: max(13px, .84em);
+  line-height: 1.5;
+  overflow: hidden;
+  text-shadow: none;
+}
+.snippet { color: #f4f3ef; background: #101217e8; }
+.snippet-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 12px;
+  font: 500 12px var(--font-sans);
+  color: #c3cad4;
+  background: #ffffff0e;
+}
+.snippet-bar span:first-child { color: #f0c5a5; }
+.snippet pre, .comparison {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  user-select: text;
+}
+.snippet pre {
+  padding: 12px;
+  font-family: Consolas, monospace;
+  white-space: pre;
+  tab-size: 4;
+}
+.comparison table { width: 100%; }
+.comparison :is(th, td) {
+  min-width: 7em;
+  padding: .5em .65em;
+  vertical-align: top;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.comparison th { background: color-mix(in srgb, currentColor 14%, transparent); }
+.comparison tr:nth-child(even) { background: color-mix(in srgb, currentColor 6%, transparent); }
+
+.meeting-overlay[data-marker="true"] .overlay-answer::before {
+  content: "";
+  position: absolute;
+  inset: .24em auto .24em 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--overlay-accent);
+}
+
+.overlay-edit-form input,
+.overlay-edit-form textarea {
+  resize: none;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 38%);
+  font-size: 15px;
+}
+
+.overlay-edit-form button[type="submit"] {
+  color: #141413;
+  background: #f5f3ee;
+}
+
+@media (max-width: 490px) {
+  .overlay-bar {
+    gap: 3px;
+    padding-inline: 7px;
+  }
+
+  .overlay-bar [role="group"] {
+    gap: 3px;
+  }
+
+  .overlay-bar [role="meter"] {
+    width: 28px;
+    gap: 1px;
+  }
+
+  .overlay-bar:has([role="group"]) .overlay-grip span {
+    display: none;
+  }
+
+  .overlay-settings {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .overlay-settings button {
+    padding-inline: 5px;
+  }
+}
+
+.overlay-ai-status {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 445px) {
+  .overlay-bar:has(.overlay-ai-status) [role="meter"] {
+    display: none;
+  }
+
+  .overlay-bar:has(.overlay-ai-status) .overlay-grip {
+    min-width: 16px;
+  }
+
+  .overlay-ai-status {
+    font-size: 10px;
+  }
+}
+
+.preview-backdrop {
+  background: linear-gradient(115deg, #393a40, #796355);
+}
+
+.preferences-panel .overlay-settings {
+  max-height: none;
+  gap: 20px;
+  padding: 0;
+  background: transparent;
+  color: var(--fg-primary);
+  accent-color: var(--accent-toggle);
+}
+
+.preferences-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+
+.preferences-panel .overlay-tabs {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.preferences-panel button[aria-pressed="true"],
+.preferences-panel button:hover {
+  color: var(--fg-primary);
+  background: var(--bg-secondary);
+}
+
+.preferences-panel .overlay-options select {
+  background: var(--bg-card);
+}
+
+.preferences-panel .overlay-options :is(select, button) {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.preferences-panel .overlay-slider span,
+.preferences-panel .overlay-tabs button:last-child {
+  color: var(--fg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meeting-overlay button { transition: none; }
+}
+
+.preferences-panel .overlay-font {
+  background: var(--bg-card);
+  gap: 10px;
+}
+
+.preferences-panel .overlay-sliders {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px 30px;
+}
+
+.meeting-overlay .overlay-answer {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.meeting-overlay .overlay-bar {
+  gap: 8px;
+  letter-spacing: -.01em;
+}

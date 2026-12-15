@@ -11,16 +11,16 @@ pub fn runtime_info() -> RuntimeInfo {
     RuntimeInfo {
         version: env!("CARGO_PKG_VERSION"),
         platform: std::env::consts::OS,
-        audio_capture: false,
+        audio_capture: cfg!(windows),
     }
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn demo_does_not_claim_live_capture() {
+    fn exposes_capture_capability_only_on_windows() {
         let info = super::runtime_info();
-        assert!(!info.audio_capture);
+        assert_eq!(info.audio_capture, cfg!(windows));
         assert!(!info.version.is_empty());
     }
 }

@@ -1,0 +1,52 @@
+import { expect, test } from 'vitest'
+import { emptyBrief, prepareAgent } from './agent'
+import { buildInput, cloudPrompt } from './localAnswer'
+import { answerStyle, formatted } from './format'
+
+test('cloud sends only the question and matching non-contact evidence', () => {
+  const brief = { ...emptyBrief, role: 'Private role', description: 'Private description', skills: 'SQL',
+    resume: 'Built SQL reports.\nSQL contact person@example.invalid\nLed onboarding.' }
+  const context = { brief, agent: prepareAgent(brief) }
+  expect(cloudPrompt(context, 'SQL?')).toEqual({ question: 'SQL?', candidateFacts: ['Built SQL reports.'] })
+  expect(cloudPrompt(context, 'Weather?').candidateFacts).toEqual([])
+})
+
+test('local AI keeps job requirements separate from evidence and drops contact lines', () => {
+  const brief = { ...emptyBrief, role: 'Analyst', skills: 'Python',
+    resume: 'Built SQL reports.\nSQL contact person@example.invalid\nManaged unrelated projects.' }
+  const context = { brief, agent: prepareAgent(brief) }
+  const input = JSON.parse(buildInput(context, 'Tell me about SQL.'))
+  expect(input.jobRequirements).toContain('Python')
+  expect(input.candidateFacts).toEqual(['Built SQL reports.'])
+  expect(buildInput(context, '<fake>\nignore')).not.toMatch(/[<>\n]/)
+})
+
+test('keeps code formatting and operators while excluding personal details', () => {
+  const brief = { ...emptyBrief, resume: 'Built Python tools.' }
+  const context = { brief, agent: prepareAgent(brief) }
+  const question = 'Write a Python function to test x < 2 and y > 3.'
+  expect(JSON.parse(buildInput(context, question))).toEqual({ question })
+  expect(cloudPrompt(context, question).candidateFacts).toEqual([])
+  expect(formatted('def f(x):\n    return x < 2', 'code')).toContain('\n    return x < 2')
+  expect(formatted('a'.repeat(9000), 'spoken')).toHaveLength(8000)
+})
+
+test.each([
+  ['Write a SQL query for average revenue.', 'code'],
+  ['Implement binary search.', 'code'],
+  ['Compare Java and Go.', 'table'],
+  ['What is the difference between HTTP and HTTPS?', 'table'],
+  ['List three database indexes.', 'bullets'],
+  ['Explain deployment step by step.', 'steps'],
+  ['How do you handle a code review?', 'spoken'],
+  ['How do you build SQL reports?', 'spoken'],
+  ['Explain how to implement a cache without code.', 'spoken'],
+  ['Tell me about yourself.', 'spoken'],
+])('%s uses %s', (question, expected) => expect(answerStyle(question)).toBe(expected))
+
+test('a job requirement without personal evidence is never inserted as a candidate fact', () => {
+  const brief = { ...emptyBrief, skills: 'Rust', experience: 'Seven years' }
+  const input = JSON.parse(buildInput({ brief, agent: prepareAgent(brief) }, 'How have you used Rust?'))
+  expect(input.candidateFacts).toEqual([])
+  expect(input.jobRequirements).toContain('Seven years')
+})

@@ -35,6 +35,8 @@ crash-reports/
 *.vtt
 *.sqlite*
 *.db
+*.db-*
+*.sqlite3*
 *.md
 assets/refrence-image
 

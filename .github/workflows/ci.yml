@@ -3,6 +3,7 @@ name: Verify desktop
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
   workflow_dispatch:
 
@@ -16,19 +17,119 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: rustup default stable
+      - name: Check synchronized versions and release ancestry
+        id: version
+        shell: pwsh
+        run: |
+          $version = node scripts/version.mjs
+          if ($LASTEXITCODE) { throw 'Versions disagree' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag must match app version' }
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE) { throw 'Release must be on main' }
+          }
       - run: npm ci
+      - name: Verify local English recognition with synthetic speech
+        shell: powershell
+        run: |
+          & ./scripts/setup-speech.ps1
+          & ./scripts/test-speech.ps1
       - run: npm run check
       - run: npm run test:e2e
       - run: npm run check:rust
-      - run: npm run tauri -- build --debug --no-bundle -- --locked
+      - name: Verify local answer model and speech pipeline
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        shell: powershell
+        run: |
+          & ./scripts/setup-answers.ps1
+          npm run answers:test
+      - run: npm run tauri -- build -- --locked
+      - name: Smoke test production executable and checksum installer
+        shell: pwsh
+        run: |
+          $dir = 'src-tauri/target/release'
+          $app = Start-Process "$dir/sidenote.exe" -WindowStyle Hidden -PassThru
+          try {
+            for ($i=0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 500
+              $app.Refresh()
+              if ($app.HasExited) { throw 'Unexpected startup exit' }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            if (!$app.MainWindowHandle -or !$app.Responding) { throw 'Window unavailable' }
+          } finally {
+            if (!$app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (!$app.WaitForExit(15000)) { throw 'App did not shut down' }
+            }
+          }
+          $files = @(Get-ChildItem "$dir/bundle/nsis/*-setup.exe")
+          if ($files.Count -ne 1) { throw 'Expected one installer' }
+          $file = $files[0]
+          $hash = (Get-FileHash $file.FullName).Hash.ToLowerInvariant()
+          # Keep the filename free of carriage returns for Unix checksum tools.
+          "$hash  $($file.Name)`n" | Set-Content "$($file.FullName).sha256" -Encoding ascii -NoNewline
+      - name: Install and remove the packaged app on the hosted runner
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $setup = Get-Item 'src-tauri/target/release/bundle/nsis/*-setup.exe'
+          $dest = Join-Path $env:RUNNER_TEMP 'SidenoteInstallerTest'
+          if (Test-Path -LiteralPath $dest) { throw 'Expected a clean install directory' }
+          $install = Start-Process $setup.FullName -ArgumentList "/S /D=$dest" -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installation failed' }
+          node scripts/verify-nsis.mjs 'src-tauri/target/release/sidenote.exe' "$dest/sidenote.exe"
+          if ($LASTEXITCODE) { throw 'Installed executable mismatch' }
+          $remove = Start-Process "$dest/uninstall.exe" -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path "$dest/sidenote.exe")) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ contains(steps.version.outputs.version, '-beta.') && 'beta' || 'production' }}
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: windows
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-production
+      - name: Publish tested Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check *.sha256
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Sidenote for Windows x64 prepares interview sessions from a resume and job details. It transcribes selected application audio in English and suggests answers in a customizable overlay.
+
+          **Installation**
+
+          Download the setup executable and matching SHA-256 file below. The installer is unsigned, so Windows may show an unknown publisher or SmartScreen warning. Compare the installer SHA-256 hash with the attached checksum before running it. Do not install if they differ. Setup downloads approximately 570 MB of local speech and answer models plus runtime files in the background.
+
+          **Before a session**
+
+          Use only when everyone agrees to transcription and the interviewer permits AI assistance. Local processing is the default. Optional Groq processing sends questions and relevant resume excerpts with per-meeting permission. Review suggestions for accuracy.
+
+          Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sidenote $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" *.exe *.sha256
