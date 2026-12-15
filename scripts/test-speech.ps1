@@ -2,7 +2,8 @@ $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Speech
 $m=[IO.MemoryStream]::new()
 $s=[System.Speech.Synthesis.SpeechSynthesizer]::new()
-$s.SetOutputToWaveStream($m)
+$format = [System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+$s.SetOutputToAudioStream($m, $format)
 $s.Speak('Can you explain how a database index works?')
 $s.SetOutputToNull()
 $dir=Join-Path $env:LOCALAPPDATA 'app.sidenote.desktop\speech-b5907'
@@ -14,10 +15,35 @@ $p.StartInfo.UseShellExecute=$false
 $p.StartInfo.RedirectStandardInput=$true
 $p.StartInfo.RedirectStandardOutput=$true
 $p.StartInfo.CreateNoWindow=$true
-$null=$p.Start()
-$b=$m.ToArray()
-$p.StandardInput.BaseStream.Write($b,0,$b.Length)
-$p.StandardInput.Close()
+$pcm=$m.ToArray()
+if ($pcm.Length -lt 16000) { throw 'Synthetic voice produced insufficient PCM' }
+$wave=[IO.MemoryStream]::new()
+$writer=[IO.BinaryWriter]::new($wave)
+$writer.Write([Text.Encoding]::ASCII.GetBytes('RIFF'))
+$writer.Write([int](36+$pcm.Length))
+$writer.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '))
+$writer.Write([int]16)
+$writer.Write([int16]1)
+$writer.Write([int16]1)
+$writer.Write([int]16000)
+$writer.Write([int]32000)
+$writer.Write([int16]2)
+$writer.Write([int16]16)
+$writer.Write([Text.Encoding]::ASCII.GetBytes('data'))
+$writer.Write([int]$pcm.Length)
+$writer.Write($pcm)
+$writer.Flush()
+# A StreamWriter created with the runner's default encoding can prepend a BOM.
+$original = [Console]::InputEncoding
+try {
+  [Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
+  $null=$p.Start()
+} finally {
+  [Console]::InputEncoding = $original
+}
+$pipe=$p.StandardInput.BaseStream
+$wave.WriteTo($pipe)
+$pipe.Close()
 $out=$p.StandardOutput.ReadToEnd()
 $p.WaitForExit()
 "Exit $($p.ExitCode) synthetic match $($out -match 'database')"
