@@ -12,7 +12,7 @@ test('Groq requires consent, sends selected keys in order and falls back locally
         invoke: async (cmd: string, args: { consent?: boolean; slots?: number[]; prompt?: unknown }) => {
           if (cmd === 'workspace_load') return { meetings: [], preferences: null }
           if (cmd === 'groq_slots') return [1, 2]
-          if (cmd === 'answers_ready') return false
+          if (cmd === 'model_status') return { answers: false, speech: true, running: false, progress: null }
           if (cmd === 'plugin:window|inner_size') return { width: 1120, height: 760 }
           if (cmd === 'plugin:window|outer_position') return { x: 0, y: 0 }
           if (cmd === 'audio_status') return { phase: 'idle', level: 0 }

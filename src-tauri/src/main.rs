@@ -6,6 +6,8 @@ mod answers;
 mod audio;
 #[cfg(windows)]
 mod groq;
+#[cfg(windows)]
+mod models;
 mod runtime;
 #[cfg(windows)]
 mod storage;
@@ -13,11 +15,24 @@ mod storage;
 mod vault;
 
 fn main() {
+    #[cfg(windows)]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--setup-local-models")) {
+        if models::install().is_err() {
+            std::process::exit(1);
+        }
+        return;
+    }
     let builder = tauri::Builder::default();
     #[cfg(windows)]
     let builder = {
         use tauri::Manager;
         builder
+            .setup(|_| {
+                if !cfg!(debug_assertions) {
+                    let _ = models::setup_models();
+                }
+                Ok(())
+            })
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             .manage(audio::Audio::default())
             .manage(answers::Answers::default())
@@ -34,11 +49,12 @@ fn main() {
             })
             .invoke_handler(tauri::generate_handler![
                 runtime::runtime_info,
+                models::model_status,
+                models::setup_models,
                 audio::audio_sources,
                 audio::open_meet,
                 audio::audio_status,
                 audio::audio_control,
-                answers::answers_ready,
                 answers::generate_answer,
                 answers::cancel_answer,
                 vault::groq_slots,

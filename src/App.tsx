@@ -12,6 +12,8 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { Preferences } from '@/features/meetings/Preferences'
 import { MeetingDialog } from '@/features/meetings/MeetingDialog'
 import { Home } from '@/features/home/Home'
+import { ModelSetupBanner } from '@/features/meetings/ModelSetupBanner'
+import { observeModels } from '@/features/meetings/modelSetup'
 import { AudioSources } from '@/features/audio/AudioSources'
 import { CaptureControls } from '@/features/audio/CaptureControls'
 import { ShareCheck } from '@/features/audio/ShareCheck'
@@ -50,6 +52,7 @@ export function App() {
   }
 
   useEffect(observeAudio, [])
+  useEffect(observeModels, [])
 
   useEffect(() => {
     return useAudio.subscribe((state) => {
@@ -203,6 +206,7 @@ export function App() {
             {failed && <p role="alert" className="mb-4 text-sm">We couldn’t save your changes. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
             {unfinished && <p role="alert" className="mb-4 text-sm">Your meeting ended, but we couldn’t move it to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
             {restoreError && <p role="alert" className="mb-4 text-sm">Restart Sidenote to restore your window settings.</p>}
+            <ModelSetupBanner details={activeTab === 'preferences'} />
             {activeTab === 'preferences' ? <Preferences /> : activeTab === 'home' ? (
               <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />
             ) : activeTab === 'meetings' ? (

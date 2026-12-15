@@ -25,14 +25,7 @@ impl Answers {
 }
 
 fn runtime() -> Option<PathBuf> {
-    let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
-        .join("app.sidenote.desktop/answers-b13304");
-    (dir.join("llama-completion.exe").is_file() && dir.join("model.gguf").is_file()).then_some(dir)
-}
-
-#[tauri::command]
-pub fn answers_ready() -> bool {
-    runtime().is_some()
+    crate::models::runtime(false)
 }
 
 #[tauri::command]

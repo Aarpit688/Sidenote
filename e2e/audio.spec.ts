@@ -28,7 +28,7 @@ test('simulated desktop capture requires consent, shows levels and stops on over
             document.documentElement.dataset.shortcuts = String(shortcuts.size)
           }
           if (cmd === 'workspace_load') return { meetings: [], preferences: null }
-          if (cmd === 'answers_ready') return true
+          if (cmd === 'model_status') return { answers: true, speech: true, running: false, progress: null }
           if (cmd === 'generate_answer') {
             if (!args.input?.includes('Built SQL reports.')) throw Error('missing evidence')
             args.stream?.onmessage('I build reports')
@@ -81,8 +81,7 @@ test('simulated desktop capture requires consent, shows levels and stops on over
   })) await page.getByLabel(label, { exact: true }).fill(value)
   await button('Save meeting').click()
   const ai = page.getByRole('checkbox', { name: /Use local AI/ })
-  await expect(ai).not.toBeChecked()
-  await ai.check()
+  await expect(ai).toBeChecked()
   await button('Activate').click()
   await expect(page.getByText('I build reports', { exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-shadow', 'false')

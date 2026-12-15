@@ -1,7 +1,8 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { Pencil, PictureInPicture2, Trash2, X } from 'lucide-react'
-import { invoke, isTauri } from '@tauri-apps/api/core'
-import { useEffect, useState } from 'react'
+import { isTauri } from '@tauri-apps/api/core'
+import { useState } from 'react'
+import { useModelSetup } from './modelSetup'
 import { Button } from '@/components/ui/button'
 import { BriefForm } from './BriefForm'
 import { Context } from './Context'
@@ -18,16 +19,13 @@ export function MeetingDialog({ initial, close, activate, edit }: {
   const [editing, setEditing] = useState(!initial || !!edit)
   const [deleteError, setDeleteError] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [available, setAvailable] = useState(false)
-  const [localAI, setLocalAI] = useState(false)
+  const available = useModelSetup(state => !!state.status?.answers)
+  const [localAI, setLocalAI] = useState(true)
   const { slots } = useSlots()
   const [cloud, setCloud] = useState(false)
   const [approved, setApproved] = useState<number[]>([])
   const [consent, setConsent] = useState(false)
   const blocked = cloud && (!consent || approved.length === 0)
-  useEffect(() => {
-    if (isTauri()) void invoke<boolean>('answers_ready').then(setAvailable).catch(() => setAvailable(false))
-  }, [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const remove = useMeetings(state => state.remove)
@@ -106,7 +104,7 @@ export function MeetingDialog({ initial, close, activate, edit }: {
                     </div>}
                     {isTauri() && !cloud && (
                       <label className="mb-3 flex items-center gap-2 text-xs">
-                        <input type="checkbox" disabled={!available} checked={localAI}
+                        <input type="checkbox" disabled={!available} checked={available && localAI}
                           onChange={event => setLocalAI(event.target.checked)} />
                         {available ? 'Use local AI to draft answers for this meeting. Review them for accuracy.' : 'The local AI model isn’t installed. You can still use answers based on your resume.'}
                       </label>

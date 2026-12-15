@@ -13,12 +13,7 @@ use std::{
 };
 
 fn runtime() -> Option<PathBuf> {
-    let dir =
-        PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("app.sidenote.desktop/speech-b5907");
-    ["whisper-cli.exe", "speech.bin", "vad.bin"]
-        .iter()
-        .all(|file| dir.join(file).is_file())
-        .then_some(dir)
+    crate::models::runtime(true)
 }
 
 fn question(text: &str) -> bool {

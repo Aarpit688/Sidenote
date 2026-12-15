@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { CheckCircle2, ExternalLink, Headphones, Info, Monitor, Pause, Play, RefreshCw, Square } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { useModelSetup } from '@/features/meetings/modelSetup'
 import { cn } from '@/lib/utils'
 import { message, phaseLabel, sourceName, useAudio, type Source } from './audio'
 
@@ -13,6 +14,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
   const [loading, setLoading] = useState(false)
   const [issue, setIssue] = useState('')
   const idle = phase === 'idle'
+  const waitingForSpeech = useModelSetup(state => state.status?.speech === false)
   const locked = !idle || busy || loading
 
   const hasMeet = available.some(item => item.kind === 'meet')
@@ -49,7 +51,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
     return () => window.clearTimeout(timer)
   }, [supported, refresh])
 
-  const readinessHint = !selected
+  const readinessHint = waitingForSpeech ? 'Finish English transcription setup before starting capture.' : !selected
     ? 'Select an audio source to continue.'
     : !consent
       ? 'Confirm you have permission to start.'
@@ -244,7 +246,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button
-                  disabled={!selected || !consent || locked}
+                  disabled={!selected || !consent || locked || waitingForSpeech}
                   onClick={() => {
                     void control('start', selected, consent)
                     setConsent(false)

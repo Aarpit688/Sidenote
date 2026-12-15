@@ -99,4 +99,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check *.sha256
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Sidenote $GITHUB_REF_NAME" --notes "Unsigned Windows x64 installer. Local speech and answer models are separate downloads." *.exe *.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Sidenote $GITHUB_REF_NAME" --notes "Unsigned Windows x64 installer. Setup downloads approximately 570 MB of local speech and answer models plus runtime files in the background." *.exe *.sha256
