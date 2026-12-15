@@ -1,3 +1,4 @@
+param([switch]$SyntheticPcm)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Speech
 $m=[IO.MemoryStream]::new()
@@ -6,6 +7,10 @@ $format = [System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(16000, [System.
 $s.SetOutputToAudioStream($m, $format)
 $s.Speak('Can you explain how a database index works?')
 $s.SetOutputToNull()
+if ($SyntheticPcm) {
+  $m.WriteTo([Console]::OpenStandardOutput())
+  exit 0
+}
 $dir=Join-Path $env:LOCALAPPDATA 'app.sidenote.desktop\speech-b5907'
 $p=[Diagnostics.Process]::new()
 $p.StartInfo.FileName=Join-Path $dir 'whisper-cli.exe'

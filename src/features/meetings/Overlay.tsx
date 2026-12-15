@@ -7,11 +7,12 @@ import { CaptureControls } from '@/features/audio/CaptureControls'
 import { answerForQuestion, openingQuestion } from './answer'
 import type { Meeting } from './meetings'
 import { fonts, loadAppearance, saveAppearance, type Appearance } from './appearance'
+import { useLocalAnswer } from './localAnswer'
 import { OverlaySettings } from './OverlaySettings'
 import './overlay.css'
 
 type OverlayProps = {
-  meeting: Pick<Meeting, 'brief' | 'agent'>
+  meeting: Pick<Meeting, 'brief' | 'agent' | 'localAI'>
   title?: ReactNode
   onEnd: () => void | Promise<void>
 }
@@ -19,6 +20,8 @@ type OverlayProps = {
 export function Overlay({ meeting, title, onEnd }: OverlayProps) {
   const [hidden, setHidden] = useState(false)
   const [ending, setEnding] = useState(false)
+  const phase = useAudio(state => state.phase)
+  const [manualSession] = useState(phase === 'idle')
   const detected = useAudio(state => !title && state.phase === 'live' ? state.question : null)
   const [previous, setPrevious] = useState(detected)
   const [question, setQuestion] = useState(() => detected || openingQuestion(meeting))
@@ -46,7 +49,10 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
     setAnswerDraft(null)
     setEditing(false)
   }
-  const answer = customAnswer || answerForQuestion(meeting, question)
+  const generated = useLocalAnswer(meeting, question, !!meeting.localAI && !title && !collapsed &&
+    !editing && !editingAnswer && !customAnswer && previous === detected &&
+    (phase === 'live' || (manualSession && phase === 'idle')))
+  const answer = customAnswer || generated?.text || (generated?.phase === 'writing' ? '…' : answerForQuestion(meeting, question))
   const heightLimit = adjusting ? Math.max(480, maxHeight) : maxHeight
 
   function updateAppearance(patch: Partial<Appearance>) {
@@ -183,6 +189,9 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
               <GripVertical size={17} />
               <span data-tauri-drag-region>{collapsed ? 'Overlay hidden' : appearance.showRole && (title ?? meeting.brief.role)}</span>
             </div>
+            {generated && <span className="overlay-ai-status text-xs" role="status">
+              {generated.phase === 'writing' ? 'Drafting…' : generated.phase === 'ready' ? 'AI draft' : 'Brief only'}
+            </span>}
             <CaptureControls compact />
             <div className="overlay-actions">
               {!collapsed && (

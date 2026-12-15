@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { Pencil, PictureInPicture2, Trash2, X } from 'lucide-react'
-import { useState } from 'react'
+import { invoke, isTauri } from '@tauri-apps/api/core'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { BriefForm } from './BriefForm'
 import { Context } from './Context'
@@ -14,6 +15,11 @@ export function MeetingDialog({ initial, close, activate }: {
   const [meeting, setMeeting] = useState(initial)
   const [editing, setEditing] = useState(!initial)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [available, setAvailable] = useState(false)
+  const [localAI, setLocalAI] = useState(false)
+  useEffect(() => {
+    if (isTauri()) void invoke<boolean>('answers_ready').then(setAvailable).catch(() => setAvailable(false))
+  }, [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const remove = useMeetings(state => state.remove)
@@ -22,7 +28,7 @@ export function MeetingDialog({ initial, close, activate }: {
     setBusy(true)
     setError(false)
     try {
-      await activate(selected)
+      await activate({ ...selected, localAI: available && localAI })
     } catch {
       setBusy(false)
       setError(true)
@@ -43,7 +49,7 @@ export function MeetingDialog({ initial, close, activate }: {
               <div className="border-b px-6 py-5 pr-12">
                 <Dialog.Title className="break-words text-lg font-semibold">{meeting.brief.role}</Dialog.Title>
                 <Dialog.Description className="mt-1 break-words text-xs leading-5 text-muted-foreground">
-                  {meeting.brief.company && meeting.brief.company + ' · '}Activate opens a local answer preview. Meeting audio is not transcribed.
+                  {meeting.brief.company && meeting.brief.company + ' · '}Activate opens the overlay. Start permitted transcription separately in Audio sources.
                 </Dialog.Description>
               </div>
               <div className="overflow-y-auto px-6 py-5">
@@ -58,6 +64,13 @@ export function MeetingDialog({ initial, close, activate }: {
                   </div>
                 ) : (
                   <>
+                    {isTauri() && (
+                      <label className="mb-3 flex items-center gap-2 text-xs">
+                        <input type="checkbox" disabled={!available} checked={localAI}
+                          onChange={event => setLocalAI(event.target.checked)} />
+                        {available ? 'Use local AI for this meeting. Check drafts for accuracy.' : 'Local AI unavailable. Run npm run answers:setup to install it.'}
+                      </label>
+                    )}
                     <p className="mb-3 text-xs text-muted-foreground">The overlay may appear in a screen share. Activate only where assistance is permitted.</p>
                     {error && <p role="alert" className="mb-3 text-sm text-red-400">Could not open the overlay. Your brief is still available.</p>}
                     <div className="flex items-center gap-2">

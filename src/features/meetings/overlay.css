@@ -364,3 +364,22 @@ body:has(.overlay-stage[data-desktop="true"]) {
     padding-inline: 5px;
   }
 }
+
+.overlay-ai-status {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 445px) {
+  .overlay-bar:has(.overlay-ai-status) [role="meter"] {
+    display: none;
+  }
+
+  .overlay-bar:has(.overlay-ai-status) .overlay-grip {
+    min-width: 16px;
+  }
+
+  .overlay-ai-status {
+    font-size: 10px;
+  }
+}

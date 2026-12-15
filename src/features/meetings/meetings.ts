@@ -6,6 +6,7 @@ export interface Meeting {
   brief: Brief
   agent: Agent
   ended: boolean
+  localAI?: boolean
 }
 
 interface Workspace {

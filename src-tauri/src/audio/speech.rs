@@ -218,6 +218,54 @@ impl Speech {
 mod tests {
     use super::*;
     #[test]
+    #[ignore = "requires local speech and answer runtimes and Windows speech synthesis"]
+    fn synthetic_pipeline() {
+        let audio = Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-File",
+                "../scripts/test-speech.ps1",
+                "-SyntheticPcm",
+            ])
+            .output()
+            .unwrap();
+        assert!(audio.status.success());
+        let samples = audio
+            .stdout
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .copied()
+            .map(i16::from_le_bytes)
+            .collect::<Vec<_>>();
+        let signal = Signal {
+            cancel: false.into(),
+            heartbeat: std::sync::Mutex::new(Instant::now()),
+            status: std::sync::Mutex::new(super::super::Status::new("live", None)),
+        };
+        let start = Instant::now();
+        let text = recognize(&samples, &signal).expect("speech unavailable");
+        assert!(question(&text) && text.to_lowercase().contains("database"));
+        println!("Speech complete after {} ms", start.elapsed().as_millis());
+        let input = format!(
+            r#"{{"role":"data engineer","candidateFacts":["Built SQL indexes for billing queries."],"question":{text:?}}}"#
+        );
+        let first = std::sync::atomic::AtomicBool::new(true);
+        let answer = crate::answers::generate(
+            input,
+            || true,
+            move |part| {
+                if part.len() >= 12 && first.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                    println!("First 12+ bytes after {} ms", start.elapsed().as_millis());
+                }
+                true
+            },
+        )
+        .expect("local answer unavailable");
+        assert!(answer.to_lowercase().contains("index"));
+        println!("Completed after {} ms", start.elapsed().as_millis());
+    }
+    #[test]
     fn synthetic_endpoint() {
         let mut s = Segment::default();
         let loud = [0, 0, 0, 63, 0, 0, 0, 63];

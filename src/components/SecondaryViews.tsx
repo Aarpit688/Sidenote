@@ -72,7 +72,7 @@ export function SecondaryView({
       </div>
       <div className="flex items-center gap-2.5 rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
         <ShieldCheck size={15} className="shrink-0 text-muted-foreground" />
-        <span>Audio levels are measured locally. No transcription or AI service is connected.</span>
+        <span>Transcription and optional AI answers run locally. Review suggestions before using them.</span>
       </div>
     </div>
   )

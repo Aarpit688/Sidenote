@@ -26,7 +26,7 @@ export function About() {
         <Dialog.Content className="popover-surface fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6">
           <Dialog.Title className="text-lg font-semibold">About Sidenote</Dialog.Title>
           <Dialog.Description className="my-4 text-sm leading-6 text-muted-foreground">
-            Sidenote can measure playback from a selected Windows app. No microphone, transcription or AI service is connected.
+            Sidenote can transcribe selected app playback and draft answers locally with optional models. The microphone stays off.
           </Dialog.Description>
           <div className="flex items-center justify-between rounded-xl border bg-card px-3.5 py-2.5 text-xs">
             <span className="text-muted-foreground">Runtime</span>

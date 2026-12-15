@@ -12,6 +12,8 @@ test('simulated desktop capture requires consent, shows levels and stops on over
         metadata: { currentWindow: { label: 'main' } },
         transformCallback: () => 1,
         invoke: async (cmd: string, args: {
+          input?: string
+          stream?: { onmessage: (text: string) => void }
           action?: string; consent?: boolean; source?: typeof source
           value?: { size: { width: number; height: number } } | boolean
           shortcuts?: string[]
@@ -25,6 +27,14 @@ test('simulated desktop capture requires consent, shows levels and stops on over
             }
             document.documentElement.dataset.shortcuts = String(shortcuts.size)
           }
+          if (cmd === 'answers_ready') return true
+          if (cmd === 'generate_answer') {
+            if (!args.input?.includes('Built SQL reports.')) throw Error('missing evidence')
+            args.stream?.onmessage('I build reports')
+            return new Promise(resolve => window.addEventListener('finish-answer',
+              () => resolve('I use SQL for reports.'), { once: true }))
+          }
+          if (cmd === 'cancel_answer') document.documentElement.dataset.cancelled = 'true'
           if (cmd === 'runtime_info') return { audioCapture: true, platform: 'windows', version: 'test' }
           if (cmd === 'audio_sources') return [source]
           if (cmd === 'audio_control' || cmd === 'audio_status') {
@@ -69,15 +79,25 @@ test('simulated desktop capture requires consent, shows levels and stops on over
     'Required experience': 'Two years', 'Résumé': 'Built SQL reports.',
   })) await page.getByLabel(label, { exact: true }).fill(value)
   await button('Prepare meeting').click()
+  const ai = page.getByRole('checkbox', { name: /Use local AI/ })
+  await expect(ai).not.toBeChecked()
+  await ai.check()
   await button('Activate').click()
+  await expect(page.getByText('I build reports', { exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-shadow', 'false')
   await expect(page.locator('html')).toHaveAttribute('data-skipped', 'true')
   const toggle = () => page.evaluate(() => window.dispatchEvent(new CustomEvent('test-key', { detail: 'Ctrl+Shift+F9' })))
   await expect(button('Edit question')).toContainText('How do you build SQL reports?')
   await toggle()
   await expect(button('Show overlay')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-cancelled', 'true')
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-answer')))
+  await expect(page.getByText('I use SQL for reports.')).toHaveCount(0)
   await toggle()
   await expect(button('Hide overlay')).toBeVisible()
+  await expect(page.getByText('I build reports', { exact: true })).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-answer')))
+  await expect(page.getByText('I use SQL for reports.')).toBeVisible()
   await page.setViewportSize({ width: 360, height: 200 })
   const requestedSize = () => page.locator('html').getAttribute('data-requested-size')
   const height = async () => Number((await requestedSize())?.split('x')[1])

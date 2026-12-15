@@ -8,6 +8,8 @@
   },
   "scripts": {
     "version:sync": "node scripts/version.mjs",
+    "answers:test": "cargo test --manifest-path src-tauri/Cargo.toml --locked synthetic_ -- --ignored --nocapture --test-threads=1",
+    "answers:setup": "powershell.exe -NoProfile -File scripts/setup-answers.ps1",
     "speech:setup": "powershell.exe -NoProfile -File scripts/setup-speech.ps1",
     "speech:test": "powershell.exe -NoProfile -File scripts/test-speech.ps1",
     "dev": "vite",
