@@ -12,7 +12,7 @@ import { OverlaySettings } from './OverlaySettings'
 import './overlay.css'
 
 type OverlayProps = {
-  meeting: Pick<Meeting, 'brief' | 'agent' | 'localAI'>
+  meeting: Pick<Meeting, 'brief' | 'agent' | 'localAI' | 'cloudSlots'>
   title?: ReactNode
   onEnd: () => void | Promise<void>
 }
@@ -49,9 +49,10 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
     setAnswerDraft(null)
     setEditing(false)
   }
-  const generated = useLocalAnswer(meeting, question, !!meeting.localAI && !title && !collapsed &&
+  const slots = question === openingQuestion(meeting) ? undefined : meeting.cloudSlots
+  const generated = useLocalAnswer(meeting, question, (!!meeting.localAI || !!slots?.length) && !title && !collapsed &&
     !editing && !editingAnswer && !customAnswer && previous === detected &&
-    (phase === 'live' || (manualSession && phase === 'idle')))
+    (phase === 'live' || (manualSession && phase === 'idle')), slots)
   const answer = customAnswer || generated?.text || (generated?.phase === 'writing' ? '…' : answerForQuestion(meeting, question))
   const heightLimit = adjusting ? Math.max(480, maxHeight) : maxHeight
 
@@ -190,7 +191,9 @@ export function Overlay({ meeting, title, onEnd }: OverlayProps) {
               <span data-tauri-drag-region>{collapsed ? 'Overlay hidden' : appearance.showRole && (title ?? meeting.brief.role)}</span>
             </div>
             {generated && <span className="overlay-ai-status text-xs" role="status">
-              {generated.phase === 'writing' ? 'Drafting…' : generated.phase === 'ready' ? 'AI draft' : 'AI unavailable'}
+              {generated.cloud ? (generated.phase === 'writing' ? 'Groq…' : 'Groq draft')
+                : generated.phase === 'fallback' ? 'Resume only'
+                : generated.phase === 'writing' ? 'Local…' : 'Local draft'}
             </span>}
             <CaptureControls compact />
             <div className="overlay-actions">

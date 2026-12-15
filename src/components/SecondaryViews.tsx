@@ -72,7 +72,7 @@ export function SecondaryView({
       </div>
       <div className="flex items-center gap-2.5 rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
         <ShieldCheck size={15} className="shrink-0 text-muted-foreground" />
-        <span>Transcription and AI run on your device. Get permission before using them in a meeting.</span>
+        <span>Transcription runs locally. With your approval for a meeting, Groq receives questions and matching resume excerpts. Get permission before using assistance.</span>
       </div>
     </div>
   )

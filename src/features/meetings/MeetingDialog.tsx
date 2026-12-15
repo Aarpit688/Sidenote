@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { BriefForm } from './BriefForm'
 import { Context } from './Context'
+import { useSlots } from './useSlots'
 import { useMeetings, type Meeting } from './meetings'
 
 export function MeetingDialog({ initial, close, activate, edit }: {
@@ -19,6 +20,11 @@ export function MeetingDialog({ initial, close, activate, edit }: {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [available, setAvailable] = useState(false)
   const [localAI, setLocalAI] = useState(false)
+  const { slots } = useSlots()
+  const [cloud, setCloud] = useState(false)
+  const [approved, setApproved] = useState<number[]>([])
+  const [consent, setConsent] = useState(false)
+  const blocked = cloud && (!consent || approved.length === 0)
   useEffect(() => {
     if (isTauri()) void invoke<boolean>('answers_ready').then(setAvailable).catch(() => setAvailable(false))
   }, [])
@@ -27,10 +33,11 @@ export function MeetingDialog({ initial, close, activate, edit }: {
   const remove = useMeetings(state => state.remove)
 
   async function start(selected: Meeting) {
+    if (blocked) return
     setBusy(true)
     setError(false)
     try {
-      await activate({ ...selected, localAI: available && localAI })
+      await activate({ ...selected, localAI: available && (localAI || cloud), cloudSlots: cloud ? approved : undefined })
     } catch {
       setBusy(false)
       setError(true)
@@ -57,7 +64,7 @@ export function MeetingDialog({ initial, close, activate, edit }: {
               <div className="overflow-y-auto px-6 py-5">
                 <Context meeting={meeting} />
               </div>
-              <div className="border-t px-6 py-4">
+              <div className="max-h-[52dvh] overflow-y-auto border-t px-6 py-4">
                 {confirmDelete ? (
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <span className="mr-auto text-sm">Permanently delete this meeting and its saved resume?</span>
@@ -76,7 +83,28 @@ export function MeetingDialog({ initial, close, activate, edit }: {
                   </div>
                 ) : (
                   <>
-                    {isTauri() && (
+                    {slots.length > 0 && <div className="mb-3 space-y-2 text-xs">
+                      <label className="flex items-center gap-2">Answers
+                        <select className="rounded-md border bg-card p-1.5" value={cloud ? 'cloud' : 'local'}
+                          onChange={e => { setCloud(e.target.value === 'cloud'); setConsent(false); setApproved([]) }}>
+                          <option value="local">On this device</option>
+                          <option value="cloud">Groq · GPT-OSS 20B</option>
+                        </select>
+                      </label>
+                      {cloud && <>
+                        <p>Choose keys in priority order. If a key is limited or rejected, Sidenote tries the next selected key, then falls back to this device.</p>
+                        <div className="flex flex-wrap gap-3">{slots.map(slot =>
+                          <label key={slot}><input type="checkbox" checked={approved.includes(slot)}
+                            onChange={e => { setConsent(false); setApproved(e.target.checked ? [...approved, slot] : approved.filter(s => s !== slot)) }} />
+                            {' Key '}{slot}{approved.includes(slot) && ' (#' + (approved.indexOf(slot) + 1) + ')'}</label>)}</div>
+                        <label className="flex items-start gap-2 leading-5">
+                          <input className="mt-1" type="checkbox" checked={consent} disabled={!approved.length}
+                            onChange={e => setConsent(e.target.checked)} />
+                          I have permission to send questions and up to three matching resume excerpts per question to Groq using these keys for this meeting. Audio stays local. Provider charges may apply.
+                        </label>
+                      </>}
+                    </div>}
+                    {isTauri() && !cloud && (
                       <label className="mb-3 flex items-center gap-2 text-xs">
                         <input type="checkbox" disabled={!available} checked={localAI}
                           onChange={event => setLocalAI(event.target.checked)} />
@@ -87,8 +115,8 @@ export function MeetingDialog({ initial, close, activate, edit }: {
                     {error && <p role="alert" className="mb-3 text-sm text-red-400">We couldn’t open the overlay. Your meeting is saved. Try again.</p>}
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="icon" aria-label="Delete" disabled={busy} onClick={() => setConfirmDelete(true)}><Trash2 /></Button>
-                      <Button variant="secondary" disabled={busy} onClick={() => setEditing(true)}><Pencil /> Edit</Button>
-                      <Button className="ml-auto" disabled={busy} onClick={() => void start(meeting)}>
+                      <Button variant="secondary" disabled={busy} onClick={() => { setConsent(false); setEditing(true) }}><Pencil /> Edit</Button>
+                      <Button className="ml-auto" disabled={busy || blocked} onClick={() => void start(meeting)}>
                         <PictureInPicture2 /> {busy ? 'Opening…' : 'Activate'}
                       </Button>
                     </div>

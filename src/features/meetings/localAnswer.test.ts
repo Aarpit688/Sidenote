@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest'
 import { emptyBrief, prepareAgent } from './agent'
-import { buildInput, paragraph } from './localAnswer'
+import { buildInput, cloudPrompt, paragraph } from './localAnswer'
+
+test('cloud sends only the question and matching non-contact evidence', () => {
+  const brief = { ...emptyBrief, role: 'Private role', description: 'Private description', skills: 'SQL',
+    resume: 'Built SQL reports.\nSQL contact person@example.invalid\nLed onboarding.' }
+  const context = { brief, agent: prepareAgent(brief) }
+  expect(cloudPrompt(context, 'SQL?')).toEqual({ question: 'SQL?', candidateFacts: ['Built SQL reports.'] })
+  expect(cloudPrompt(context, 'Weather?').candidateFacts).toEqual([])
+})
 
 test('local AI keeps job requirements separate from evidence and drops contact lines', () => {
   const brief = { ...emptyBrief, role: 'Analyst', skills: 'Python',

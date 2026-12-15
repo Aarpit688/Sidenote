@@ -15,11 +15,15 @@ rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde_json = "1.0.157"
 
 [target.'cfg(windows)'.dependencies]
+zeroize = "1"
+tokio = { version = "1", features = ["time", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json"] }
 tauri-plugin-global-shortcut = "2"
 wasapi = "0.28"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Security_Cryptography",
+    "Win32_Security_Credentials",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Threading",
     "Win32_Media_Audio",

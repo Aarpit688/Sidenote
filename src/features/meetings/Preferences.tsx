@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fonts, loadAppearance, saveAppearance, type Appearance } from './appearance'
 import { OverlaySettings } from './OverlaySettings'
+import { CloudKeys } from './CloudKeys'
 
 export function Preferences() {
   const [style, setStyle] = useState(loadAppearance)
@@ -34,6 +35,7 @@ export function Preferences() {
       <div className="preferences-panel">
         <OverlaySettings value={style} update={change} />
       </div>
+      <CloudKeys />
     </section>
   )
 }

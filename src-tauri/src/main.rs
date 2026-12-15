@@ -4,9 +4,13 @@
 mod answers;
 #[cfg(windows)]
 mod audio;
+#[cfg(windows)]
+mod groq;
 mod runtime;
 #[cfg(windows)]
 mod storage;
+#[cfg(windows)]
+mod vault;
 
 fn main() {
     let builder = tauri::Builder::default();
@@ -37,6 +41,10 @@ fn main() {
                 answers::answers_ready,
                 answers::generate_answer,
                 answers::cancel_answer,
+                vault::groq_slots,
+                vault::groq_add,
+                vault::groq_remove,
+                groq::cloud_answer,
                 storage::workspace_load,
                 storage::workspace_write,
             ])

@@ -10,6 +10,7 @@ export interface Meeting {
   agent: Agent
   ended: boolean
   localAI?: boolean
+  cloudSlots?: number[]
 }
 
 interface Workspace {
