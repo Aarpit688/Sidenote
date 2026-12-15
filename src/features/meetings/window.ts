@@ -3,7 +3,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { register, unregister } from '@tauri-apps/plugin-global-shortcut'
 import { currentMonitor, getCurrentWindow, LogicalSize, PhysicalPosition } from '@tauri-apps/api/window'
 
-// Reuse the main window so the résumé never crosses into a second webview.
+// Reuse the main window so the resume never crosses into a second webview.
 export async function enterOverlay() {
   if (!isTauri()) return async () => {}
   const window = getCurrentWindow()

@@ -59,7 +59,7 @@ export function MeetingDialog({ initial, close, activate }: {
               <div className="border-t px-6 py-4">
                 {confirmDelete ? (
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    <span className="mr-auto text-sm">Permanently delete this meeting and its saved résumé?</span>
+                    <span className="mr-auto text-sm">Permanently delete this meeting and its saved resume?</span>
                     {deleteError && <p role="alert">We couldn’t delete this meeting. Please try again.</p>}
                     <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</Button>
                     <Button variant="secondary" disabled={busy} onClick={async () => {
@@ -79,7 +79,7 @@ export function MeetingDialog({ initial, close, activate }: {
                       <label className="mb-3 flex items-center gap-2 text-xs">
                         <input type="checkbox" disabled={!available} checked={localAI}
                           onChange={event => setLocalAI(event.target.checked)} />
-                        {available ? 'Use local AI to draft answers for this meeting. Review them for accuracy.' : 'The local AI model isn’t installed. You can still use answers based on your résumé.'}
+                        {available ? 'Use local AI to draft answers for this meeting. Review them for accuracy.' : 'The local AI model isn’t installed. You can still use answers based on your resume.'}
                       </label>
                     )}
                     <p className="mb-3 text-xs text-muted-foreground">Only use Sidenote with permission. Others may see the overlay when you share your screen.</p>

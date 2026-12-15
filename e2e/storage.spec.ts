@@ -47,7 +47,7 @@ test('desktop migrates overlay preferences and restores agent, checklist and mee
   await button('New meeting').click()
   for (const [name, value] of Object.entries({
     'Job role': 'Analyst', 'Job description': 'Reporting', 'Required skills': 'SQL',
-    'Required experience': 'Three years', 'Résumé': 'Built SQL reports. Led onboarding.',
+    'Required experience': 'Three years', 'Resume': 'Built SQL reports. Led onboarding.',
   })) await page.getByLabel(name, { exact: true }).fill(value)
   await button('Save meeting').click()
   await expect(button('Activate')).toBeVisible()
@@ -55,7 +55,7 @@ test('desktop migrates overlay preferences and restores agent, checklist and mee
   await expect(button('Switch to dark theme')).toBeVisible()
   await expect(page.getByText('1/3')).toBeVisible()
   await page.getByRole('button', { name: /Analyst.*Ready/ }).click()
-  await page.getByLabel('Search this résumé').fill('onboarding')
+  await page.getByLabel('Search this resume').fill('onboarding')
   await expect(page.getByText('Led onboarding.')).toBeVisible()
   await button('Delete').click()
   await button('Delete meeting').click()

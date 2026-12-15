@@ -7,7 +7,7 @@ function answer(resume: string) {
   return openingAnswer({ brief, agent: prepareAgent(brief) })
 }
 
-it('renders one paragraph in first person using matching résumé evidence', () => {
+it('renders one paragraph in first person using matching resume evidence', () => {
   expect(answer('• Built SQL pipelines.\n• I maintained SQL warehouses.')).toBe(
     'I built SQL pipelines. I maintained SQL warehouses.',
   )
@@ -20,7 +20,7 @@ it('never presents requirements, contacts or a skills list as accomplishments', 
   expect(answer('No matching text')).toContain('Data engineer')
 })
 
-it('builds an opening question and retrieves question-specific résumé answers', () => {
+it('builds an opening question and retrieves question-specific resume answers', () => {
   const brief = {
     ...emptyBrief,
     role: 'Platform engineer',

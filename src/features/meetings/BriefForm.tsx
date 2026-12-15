@@ -39,7 +39,7 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
       const resume = await readResume(file)
       setDraft(previous => ({ ...previous, resume }))
     } catch {
-      setError('We couldn’t read this file. Paste your résumé or upload a TXT file or text-based PDF (up to 5 MB and 20 pages).')
+      setError('We couldn’t read this file. Paste your resume or upload a TXT file or text-based PDF (up to 5 MB and 20 pages).')
     } finally {
       setImporting(false)
     }
@@ -83,8 +83,8 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
         <label>Required experience<input {...field('experience')} maxLength={300} placeholder="3+ years in backend development" /></label>
         <div className="sm:col-span-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="resume">Résumé</label>
-            <input hidden type="file" aria-label="Import résumé" ref={upload} accept=".pdf,.txt"
+            <label htmlFor="resume">Resume</label>
+            <input hidden type="file" aria-label="Import resume" ref={upload} accept=".pdf,.txt"
               onChange={event => {
                 const file = event.target.files?.[0]
                 event.target.value = ''
@@ -95,7 +95,7 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
             </Button>
           </div>
           <textarea id="resume" {...field('resume')} readOnly={importing} rows={5} maxLength={resumeLimit}
-            spellCheck={false} placeholder="Paste your résumé here or import a PDF or TXT file." />
+            spellCheck={false} placeholder="Paste your resume here or import a PDF or TXT file." />
         </div>
       </div>
       <div className="border-t px-6 py-4">

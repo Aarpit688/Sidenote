@@ -1,6 +1,6 @@
 import type { Meeting } from './meetings'
 
-// The offline answer only quotes personal statements or turns résumé
+// The offline answer only quotes personal statements or turns resume
 // action sentences into first person. Job requirements are not personal facts.
 const action = /^(built|led|created|designed|developed|implemented|managed|maintained|improved|launched|worked|delivered|automated|reduced|increased|optimized|collaborated|supported|deployed|migrated|wrote|tested|owned|shipped|integrated|scaled|mentored|resolved|tuned|analyzed|trained|contributed|coordinated|refactored|engineered|established|architected|introduced|oversaw|streamlined|partnered|used)\s/i
 const heading = /^(skills|technologies|tools|languages|frameworks|education|certifications|summary|contact|experience)\s*:/i

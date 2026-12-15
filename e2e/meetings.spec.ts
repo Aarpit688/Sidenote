@@ -18,10 +18,10 @@ test('prepare, review, edit, activate, hide, end and delete a private brief', as
   await page.goto('/')
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   await fillBrief(page)
-  await page.getByLabel('Import résumé').setInputFiles({
+  await page.getByLabel('Import resume').setInputFiles({
     name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('Built pipelines with SQL.\nLed onboarding.'),
   })
-  await expect(page.getByLabel('Résumé', { exact: true })).toHaveValue(/onboarding/)
+  await expect(page.getByLabel('Resume', { exact: true })).toHaveValue(/onboarding/)
   await click('Save meeting')
   await expect(page.getByText('Not listed by name · Python')).toBeVisible()
   await click('Edit')
@@ -53,7 +53,7 @@ test('prepare, review, edit, activate, hide, end and delete a private brief', as
 test('adjusting the background keeps the answer solid and preserves the reading view when hidden', async ({ page }) => {
   await page.goto('/')
   await fillBrief(page)
-  await page.getByLabel('Résumé', { exact: true }).fill('Built SQL pipelines for daily billing reports.')
+  await page.getByLabel('Resume', { exact: true }).fill('Built SQL pipelines for daily billing reports.')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('Save meeting').click()
   await button('Activate').click()
@@ -104,9 +104,9 @@ test('unreadable input preserves the draft and navigation keeps briefs until rel
   await page.setViewportSize({ width: 760, height: 560 })
   await page.goto('/')
   await fillBrief(page)
-  const resume = page.getByLabel('Résumé', { exact: true })
+  const resume = page.getByLabel('Resume', { exact: true })
   await resume.fill('Developed SQL pipelines.')
-  await page.getByLabel('Import résumé').setInputFiles({
+  await page.getByLabel('Import resume').setInputFiles({
     name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.from(' '),
   })
   await expect(page.getByRole('alert')).toBeVisible()
@@ -130,10 +130,10 @@ test('extracts text from a locally generated PDF without external requests', asy
   })
   await page.goto('/')
   await fillBrief(page)
-  await page.getByLabel('Import résumé').setInputFiles({
+  await page.getByLabel('Import resume').setInputFiles({
     name: 'synthetic.pdf', mimeType: 'application/pdf', buffer: pdf,
   })
-  await expect(page.getByLabel('Résumé', { exact: true })).toHaveValue(/Built pipelines using Python and SQL/, { timeout: 15000 })
+  await expect(page.getByLabel('Resume', { exact: true })).toHaveValue(/Built pipelines using Python and SQL/, { timeout: 15000 })
   expect(external).toEqual([])
 })
 
@@ -158,7 +158,7 @@ test('test overlay shares appearance with meetings and discards sample content',
   await page.reload()
   await expect(page.getByText('No meetings yet')).toBeVisible()
   await fillBrief(page)
-  await page.getByLabel('Résumé', { exact: true }).fill('Built SQL reports for billing.')
+  await page.getByLabel('Resume', { exact: true }).fill('Built SQL reports for billing.')
   await button('Save meeting').click()
   await button('Activate').click()
   await expect(answer).toHaveText('I built SQL reports for billing.')

@@ -45,16 +45,21 @@ export function Home({ onAudioSources, activate }: {
 
           <section className="rounded-2xl border bg-card p-5">
             <div className="flex items-center justify-between gap-3">
-              <div className="inline-flex rounded-lg bg-secondary p-0.5">
+              <div className="relative inline-grid grid-cols-2 rounded-lg bg-secondary p-0.5">
+                <span aria-hidden="true" className={cn(
+                  'absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-[var(--bg-active-pill)] shadow-xs motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out',
+                  meetingTab === 'past' && 'translate-x-full',
+                )} />
                 {(['today', 'past'] as const).map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => setMeetingTab(tab)}
+                    aria-pressed={meetingTab === tab}
                     className={cn(
-                      'rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors',
+                      'relative rounded-md px-3 py-1 text-xs font-medium capitalize motion-safe:transition-colors',
                       meetingTab === tab
-                        ? 'bg-[var(--bg-active-pill)] text-[var(--fg-active-pill)] font-semibold shadow-xs'
+                        ? 'text-[var(--fg-active-pill)] font-semibold'
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
@@ -68,7 +73,7 @@ export function Home({ onAudioSources, activate }: {
             </div>
 
             {visible.length ? (
-              <ul className="my-4 divide-y border-y">
+              <ul key={meetingTab} className="meeting-results my-4 divide-y border-y">
                 {visible.map(meeting => {
                   const matched = meeting.agent.skills.filter(s => s.mentioned).slice(0, 3)
                   return (
@@ -112,13 +117,13 @@ export function Home({ onAudioSources, activate }: {
                 })}
               </ul>
             ) : (
-              <div className="py-10 text-center">
+              <div key={meetingTab} className="meeting-results py-10 text-center">
                 <p className="text-sm font-medium text-foreground">
                   {meetingTab === 'today' ? 'No meetings yet' : 'No past meetings yet'}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {meetingTab === 'today'
-                    ? 'Add the job description and your résumé to get answers tailored to the role.'
+                    ? 'Add the job description and your resume to get answers tailored to the role.'
                     : 'When you end a meeting, you’ll find it here. You can reopen it anytime.'}
                 </p>
                 {meetingTab === 'today' && (

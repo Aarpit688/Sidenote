@@ -20,7 +20,7 @@ export function Context({ meeting }: { meeting: Meeting }) {
         <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{brief.description}</p>
       </details>
       <div>
-        <h3 className="mb-1.5 font-medium">Required skills in your résumé</h3>
+        <h3 className="mb-1.5 font-medium">Required skills in your resume</h3>
         {mentioned.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {mentioned.map(skill => (
@@ -30,7 +30,7 @@ export function Context({ meeting }: { meeting: Meeting }) {
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground">None of the required skills appear by name in your résumé.</p>
+          <p className="text-muted-foreground">None of the required skills appear by name in your resume.</p>
         )}
         {missing.length > 0 && <p className="mt-2.5 text-muted-foreground">
           <span className="font-medium text-foreground">Not listed by name</span> · {missing.map(skill => skill.name).join(', ')}
@@ -40,7 +40,7 @@ export function Context({ meeting }: { meeting: Meeting }) {
         <h3 className="mb-2 font-medium">Relevant experience</h3>
         <label className="mb-3 flex items-center gap-2 rounded-lg border bg-card px-3 focus-within:border-[var(--border-strong)]">
           <Search size={14} className="shrink-0 text-muted-foreground" />
-          <input type="search" aria-label="Search this résumé" placeholder="Search this résumé" value={query}
+          <input type="search" aria-label="Search this resume" placeholder="Search this resume" value={query}
             onChange={event => setQuery(event.target.value)} maxLength={200} autoComplete="off" spellCheck={false}
             className="min-w-0 flex-1 py-2 outline-none placeholder:text-muted-foreground" />
         </label>

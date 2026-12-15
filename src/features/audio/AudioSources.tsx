@@ -90,7 +90,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
             </span>
             {supported && idle && (
               <Button variant="ghost" size="sm" disabled={locked} onClick={() => void refresh()}>
-                <RefreshCw className={cn(loading && 'animate-spin')} /> Refresh
+                <RefreshCw className={cn(loading && 'motion-safe:animate-spin')} /> Refresh
               </Button>
             )}
           </div>

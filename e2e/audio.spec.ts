@@ -77,7 +77,7 @@ test('simulated desktop capture requires consent, shows levels and stops on over
   await button('New meeting').click()
   for (const [label, value] of Object.entries({
     'Job role': 'Engineer', 'Job description': 'Build products', 'Required skills': 'SQL',
-    'Required experience': 'Two years', 'Résumé': 'Built SQL reports.',
+    'Required experience': 'Two years', 'Resume': 'Built SQL reports.',
   })) await page.getByLabel(label, { exact: true }).fill(value)
   await button('Save meeting').click()
   const ai = page.getByRole('checkbox', { name: /Use local AI/ })

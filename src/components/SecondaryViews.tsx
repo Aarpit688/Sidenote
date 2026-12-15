@@ -61,7 +61,7 @@ export function SecondaryView({
         {[
           { icon: MicOff, title: 'Meeting audio', body: 'You choose which app to listen to and when to start. Your microphone stays off.' },
           { icon: EyeOff, title: 'Screen sharing', body: 'Others may see the overlay. Test screen sharing with another participant before your interview.' },
-          { icon: Lock, title: 'Local storage', body: 'The desktop app saves meeting details, résumés, agent profiles and preferences on this device. It doesn’t save audio, transcripts or answers.' },
+          { icon: Lock, title: 'Local storage', body: 'The desktop app saves meeting details, resumes, agent profiles and preferences on this device. It doesn’t save audio, transcripts or answers.' },
         ].map(({ icon: Icon, title, body }) => (
           <div key={title} className="rounded-2xl border bg-card p-4">
             <Icon size={16} className="text-muted-foreground" />

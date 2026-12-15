@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test'
 
+test('meeting selection respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const past = page.getByRole('button', { name: /^past$/i })
+  await past.click()
+  await expect(past).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.meeting-results')).toHaveCSS('animation-name', 'none')
+  await expect(past.locator('..').locator('span[aria-hidden]')).toHaveCSS('transition-duration', '0s')
+})
+
 test('home stays local and shows meeting status without practice content', async ({ page, baseURL }) => {
   const externalRequests: string[] = []
   await page.route('**/*', route => {
