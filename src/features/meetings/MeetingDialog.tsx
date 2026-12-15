@@ -14,6 +14,7 @@ export function MeetingDialog({ initial, close, activate }: {
 }) {
   const [meeting, setMeeting] = useState(initial)
   const [editing, setEditing] = useState(!initial)
+  const [deleteError, setDeleteError] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [available, setAvailable] = useState(false)
   const [localAI, setLocalAI] = useState(false)
@@ -59,8 +60,18 @@ export function MeetingDialog({ initial, close, activate }: {
                 {confirmDelete ? (
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <span className="mr-auto text-sm">Delete this meeting and résumé?</span>
-                    <Button variant="ghost" onClick={() => setConfirmDelete(false)}>Cancel</Button>
-                    <Button variant="secondary" onClick={() => { remove(meeting.id); close() }}>Delete meeting</Button>
+                    {deleteError && <p role="alert">Could not delete this meeting. Try again.</p>}
+                    <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancel</Button>
+                    <Button variant="secondary" disabled={busy} onClick={async () => {
+                      setBusy(true)
+                      try {
+                        await remove(meeting.id)
+                        close()
+                      } catch {
+                        setDeleteError(true)
+                        setBusy(false)
+                      }
+                    }}>Delete meeting</Button>
                   </div>
                 ) : (
                   <>

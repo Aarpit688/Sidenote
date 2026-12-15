@@ -5,6 +5,8 @@ mod answers;
 #[cfg(windows)]
 mod audio;
 mod runtime;
+#[cfg(windows)]
+mod storage;
 
 fn main() {
     let builder = tauri::Builder::default();
@@ -15,6 +17,7 @@ fn main() {
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             .manage(audio::Audio::default())
             .manage(answers::Answers::default())
+            .manage(storage::Database::default())
             .on_page_load(|webview, _| {
                 webview.state::<audio::Audio>().stop();
                 webview.state::<answers::Answers>().stop();
@@ -34,6 +37,8 @@ fn main() {
                 answers::answers_ready,
                 answers::generate_answer,
                 answers::cancel_answer,
+                storage::workspace_load,
+                storage::workspace_write,
             ])
     };
     #[cfg(not(windows))]

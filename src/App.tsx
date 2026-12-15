@@ -1,3 +1,4 @@
+import { preferences, updatePreferences, useStorage } from '@/lib/storage'
 import { isTauri } from '@tauri-apps/api/core'
 import { Moon, PanelLeft, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -19,16 +20,31 @@ import { useMeetings, type Meeting } from '@/features/meetings/meetings'
 
 export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 900 : true,
+    preferences?.sidebarOpen ?? window.innerWidth >= 900,
   )
   const [activeTab, setActiveTab] = useState<NavTab>('home')
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(preferences?.theme ?? 'dark')
   const [active, setActive] = useState<{ meeting: Meeting; restore: () => Promise<void> } | null>(null)
   const [restoreError, setRestoreError] = useState(false)
   const [testWindow, setTestWindow] = useState<{ restore: () => Promise<void> } | null>(null)
-  const [privacyReviewed, setPrivacyReviewed] = useState(true)
-  const [audioTested, setAudioTested] = useState(false)
-  const [shareVerified, setShareVerified] = useState(false)
+  const [privacyReviewed, setPrivacyReviewed] = useState(preferences?.privacyReviewed ?? false)
+  const [audioTested, setAudioTested] = useState(preferences?.audioTested ?? false)
+  const [shareVerified, setShareVerified] = useState(preferences?.shareVerified ?? false)
+  const [unfinished, setUnfinished] = useState<string | null>(null)
+  const failed = useStorage(state => state.failed)
+
+  useEffect(() => {
+    updatePreferences({ theme, sidebarOpen, privacyReviewed, audioTested, shareVerified })
+  }, [theme, sidebarOpen, privacyReviewed, audioTested, shareVerified])
+
+  async function finish(id: string) {
+    try {
+      await useMeetings.getState().finish(id)
+      setUnfinished(null)
+    } catch {
+      setUnfinished(id)
+    }
+  }
 
   useEffect(observeAudio, [])
 
@@ -99,7 +115,7 @@ export function App() {
       } catch {
         setRestoreError(true)
       }
-      useMeetings.getState().finish(active.meeting.id)
+      await finish(active.meeting.id)
       setActive(null)
     }} />
   }
@@ -170,6 +186,8 @@ export function App() {
             key={activeTab}
             className="view-enter mx-auto max-w-[1040px] px-5 py-7 sm:px-8 sm:py-8"
           >
+            {failed && <p role="alert" className="mb-4 text-sm">Settings could not be saved. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
+            {unfinished && <p role="alert" className="mb-4 text-sm">Could not move the meeting to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
             {restoreError && <p role="alert" className="mb-4 text-sm">Window settings could not be fully restored. Restart Sidenote to reset them.</p>}
             {activeTab === 'home' ? (
               <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />

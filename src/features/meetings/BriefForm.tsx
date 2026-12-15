@@ -1,3 +1,4 @@
+import { isTauri } from '@tauri-apps/api/core'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Paperclip } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
@@ -44,7 +45,9 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
     }
   }
 
-  function submit(event: FormEvent) {
+  const [saving, setSaving] = useState(false)
+
+  async function submit(event: FormEvent) {
     event.preventDefault()
     const brief = { ...draft }
     for (const key of Object.keys(brief) as (keyof Brief)[]) {
@@ -52,7 +55,14 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
       if (key !== 'company' && !brief[key]) return setError('Complete all required fields.')
     }
     if (!parseSkills(brief.skills).length) return setError('Enter at least one required skill.')
-    if (!importing) onPrepared(prepare(brief, meeting?.id))
+    if (importing || saving) return
+    setSaving(true)
+    try {
+      onPrepared(await prepare(brief, meeting?.id))
+    } catch {
+      setError('Could not save this brief. Check disk access and try again.')
+      setSaving(false)
+    }
   }
 
   return (
@@ -60,7 +70,7 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
       <div className="border-b px-6 py-5">
         <Dialog.Title className="text-lg font-semibold">{meeting ? 'Edit meeting' : 'New meeting'}</Dialog.Title>
         <Dialog.Description className="mt-1 text-xs leading-5 text-muted-foreground">
-          Create a local interview brief. No call is scheduled. Closing or reloading Sidenote clears your meetings.
+          Create a local interview brief. No call is scheduled. {isTauri() ? 'Your brief and résumé stay on this device until deleted.' : 'Browser previews clear on reload.'}
         </Dialog.Description>
       </div>
       <div className="grid gap-4 overflow-y-auto px-6 py-5 text-[13px] font-medium sm:grid-cols-2">
@@ -91,8 +101,8 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
       <div className="border-t px-6 py-4">
         {error && <p role="alert" className="mb-3 text-sm text-red-400">{error}</p>}
         <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={importing}>Prepare meeting <ArrowRight /></Button>
+          <Button type="button" variant="ghost" disabled={saving} onClick={onCancel}>Cancel</Button>
+          <Button type="submit" disabled={importing || saving}>Prepare meeting <ArrowRight /></Button>
         </div>
       </div>
     </form>

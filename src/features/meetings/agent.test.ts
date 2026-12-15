@@ -22,16 +22,16 @@ it('ranks relevant evidence, handles punctuation and avoids substring matches', 
   expect(agent.retrieve('Java')).toEqual([])
 })
 
-it('keeps indexes separate and replaces prior evidence on edit', () => {
+it('keeps indexes separate and replaces prior evidence on edit', async () => {
   const state = useMeetings.getState()
-  const first = state.prepare(sample)
-  const second = state.prepare({ ...sample, resume: 'Coordinated design reviews.' })
+  const first = await state.prepare(sample)
+  const second = await state.prepare({ ...sample, resume: 'Coordinated design reviews.' })
   expect(second.agent.retrieve('billing')).toEqual([])
-  const updated = state.prepare({ ...sample, resume: 'Wrote service contracts.' }, first.id)
+  const updated = await state.prepare({ ...sample, resume: 'Wrote service contracts.' }, first.id)
   expect(updated.agent.retrieve('billing')).toEqual([])
   expect(useMeetings.getState().meetings).toEqual([updated, second])
-  state.finish(updated.id)
+  await state.finish(updated.id)
   expect(useMeetings.getState().meetings.map(item => item.ended)).toEqual([true, false])
-  state.remove(first.id)
+  await state.remove(first.id)
   expect(useMeetings.getState().meetings).toEqual([second])
 })

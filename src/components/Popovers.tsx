@@ -1,3 +1,4 @@
+import { isTauri } from '@tauri-apps/api/core'
 import { Bell, CircleUserRound, EyeOff, ListFilter, MoreHorizontal, ShieldCheck, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
@@ -72,8 +73,8 @@ export function AccountPopover({
           <div className="border-t px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-medium">In-memory briefs</p>
-                <p className="text-[11px] text-muted-foreground">Cleared on reload or exit</p>
+                <p className="text-xs font-medium">Local meeting briefs</p>
+                <p className="text-[11px] text-muted-foreground">{isTauri() ? 'Saved on this device' : 'Cleared on reload'}</p>
               </div>
               <span className="inline-flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-[11px] font-medium">
                 <EyeOff size={12} /> Safe mode

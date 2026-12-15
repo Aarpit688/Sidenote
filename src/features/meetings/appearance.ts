@@ -1,3 +1,5 @@
+import { preferences, updatePreferences, initializePreferences } from '@/lib/storage'
+
 export const fonts = {
   'DM Sans': '"DM Sans Variable", sans-serif',
   Newsreader: '"Newsreader Variable", Georgia, serif',
@@ -40,7 +42,17 @@ export function parseAppearance(value: unknown): Appearance {
   return result
 }
 
+export async function migrateAppearance() {
+  await initializePreferences(loadAppearance())
+  try {
+    localStorage.removeItem(storageKey)
+  } catch {
+    // The SQLite copy is authoritative even with browser storage disabled.
+  }
+}
+
 export function loadAppearance(): Appearance {
+  if (preferences) return parseAppearance(preferences.appearance)
   try {
     return parseAppearance(JSON.parse(localStorage.getItem(storageKey) ?? 'null'))
   } catch {
@@ -49,6 +61,10 @@ export function loadAppearance(): Appearance {
 }
 
 export function saveAppearance(value: Appearance) {
+  if (preferences) {
+    updatePreferences({ appearance: parseAppearance(value) })
+    return
+  }
   try {
     localStorage.setItem(storageKey, JSON.stringify(parseAppearance(value)))
   } catch {

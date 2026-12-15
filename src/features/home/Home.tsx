@@ -1,3 +1,4 @@
+import { isTauri } from '@tauri-apps/api/core'
 import { ChevronRight, Headphones, MicOff, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -118,7 +119,7 @@ export function Home({ onAudioSources, activate }: {
                 <p className="mt-1 text-xs text-muted-foreground">
                   {meetingTab === 'today'
                     ? 'Prepare a meeting brief to preview talking points in the overlay.'
-                    : 'Ended meetings appear here until you close or reload Sidenote.'}
+                    : 'Ended meetings appear here. Reopen a brief to review or delete it.'}
                 </p>
                 {meetingTab === 'today' && (
                   <Button variant="secondary" size="sm" className="mt-4" onClick={() => setDialog('new')}>
@@ -129,7 +130,7 @@ export function Home({ onAudioSources, activate }: {
             )}
 
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Briefs clear on reload or exit.</span>
+            <span>{isTauri() ? 'Briefs are saved on this device.' : 'Briefs clear when this page reloads.'}</span>
             <span className="inline-flex items-center gap-1.5">Capture {status.toLowerCase()}</span>
           </div>
         </section>

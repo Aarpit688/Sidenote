@@ -5,9 +5,18 @@ import '@fontsource-variable/newsreader'
 import '@fontsource-variable/newsreader/wght-italic.css'
 import './styles.css'
 import { App } from './App'
+import { initializeWorkspace } from './features/meetings/meetings'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+async function start() {
+  try {
+    await initializeWorkspace()
+    root.render(<StrictMode><App /></StrictMode>)
+  } catch {
+    root.render(<main className="grid h-dvh place-content-center gap-3 text-center">
+      <p role="alert">Could not open your local workspace. Check your Windows account and disk access.</p>
+      <button type="button" className="rounded-lg border p-2" onClick={() => void start()}>Retry</button>
+    </main>)
+  }
+}
+void start()

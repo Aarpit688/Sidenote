@@ -27,6 +27,7 @@ test('simulated desktop capture requires consent, shows levels and stops on over
             }
             document.documentElement.dataset.shortcuts = String(shortcuts.size)
           }
+          if (cmd === 'workspace_load') return { meetings: [], preferences: null }
           if (cmd === 'answers_ready') return true
           if (cmd === 'generate_answer') {
             if (!args.input?.includes('Built SQL reports.')) throw Error('missing evidence')

@@ -61,7 +61,7 @@ export function SecondaryView({
         {[
           { icon: MicOff, title: 'No passive capture', body: 'Microphone stays off; selected source requires explicit start.' },
           { icon: EyeOff, title: 'Screen sharing', body: 'This window may be visible when sharing your screen.' },
-          { icon: Lock, title: 'Zero retention', body: 'No transcripts, prompts, or answers written to disk.' },
+          { icon: Lock, title: 'Local storage', body: 'Desktop saves briefs, résumés, agent profiles and preferences. Live audio, transcripts and answers are not saved.' },
         ].map(({ icon: Icon, title, body }) => (
           <div key={title} className="rounded-2xl border bg-card p-4">
             <Icon size={16} className="text-muted-foreground" />
