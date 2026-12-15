@@ -48,12 +48,23 @@ export function openingAnswer({ brief, agent }: Pick<Meeting, 'brief' | 'agent'>
   return formatFromLines(agent.highlights, { brief, agent }, 265)
 }
 
+export function resumeEvidence(context: Pick<Meeting, 'brief' | 'agent'>, question: string) {
+  const query = question.trim()
+  if (!query || query === openingQuestion(context) ||
+    /^(?:can you |could you )?(?:tell me about yourself|introduce yourself|(?:tell me about|walk me through|describe) your (?:background|experience|resume))[.?!]*$/i.test(query)) {
+    return context.agent.highlights
+  }
+  return context.agent.retrieve(query)
+}
+
 export function answerForQuestion({ brief, agent }: Pick<Meeting, 'brief' | 'agent'>, question: string) {
   const query = question.trim()
   if (answerStyle(query) !== 'spoken') {
     return 'A generated answer is unavailable. Check your AI setup or edit the answer manually.'
   }
-  const ranked = query ? agent.retrieve(query) : []
-  const lines = ranked.length ? ranked : agent.highlights
+  const lines = resumeEvidence({ brief, agent }, query)
+  if (!lines.length && query && query !== openingQuestion({ brief })) {
+    return 'No matching example in your resume. Add a relevant example or try again with AI.'
+  }
   return formatFromLines(lines, { brief, agent }, 340)
 }

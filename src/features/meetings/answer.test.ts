@@ -2,6 +2,13 @@ import { expect, it } from 'vitest'
 import { emptyBrief, prepareAgent } from './agent'
 import { answerForQuestion, openingAnswer, openingQuestion } from './answer'
 
+it('reserves general highlights for introductions when a specific skill is missing', () => {
+  const brief = { ...emptyBrief, skills: 'SQL', resume: 'Built SQL pipelines.' }
+  const context = { brief, agent: prepareAgent(brief) }
+  expect(answerForQuestion(context, 'Tell me about your experience.')).toContain('SQL')
+  expect(answerForQuestion(context, 'Tell me about your experience with Terraform.')).toContain('No matching example')
+})
+
 function answer(resume: string) {
   const brief = { ...emptyBrief, role: 'Data engineer', skills: 'SQL, Java', experience: '7 years', resume }
   return openingAnswer({ brief, agent: prepareAgent(brief) })

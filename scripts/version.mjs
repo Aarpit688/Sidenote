@@ -9,7 +9,9 @@ const files = [
 ]
 const current = JSON.parse(readFileSync('package.json')).version
 const next = argv[2] || current
-if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(next)) throw Error('Expected major.minor.patch')
+if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.[1-9]\d*)?$/.test(next)) {
+  throw Error('Expected major.minor.patch or major.minor.patch-beta.N')
+}
 const changes = files.map(([file, pattern, count = 1]) => {
   let found = 0
   const data = readFileSync(file, 'utf8').replace(pattern, (match, prefix, version) => {

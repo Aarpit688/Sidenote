@@ -1,6 +1,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { answerStyle, formatted } from './format'
+import { resumeEvidence } from './answer'
 import type { Meeting } from './meetings'
 
 type Context = Pick<Meeting, 'brief' | 'agent'>
@@ -13,8 +14,7 @@ export function buildInput({ brief, agent }: Context, question: string) {
   const style = answerStyle(question)
   const prompt = question.trim().slice(0, 800)
   if (style === 'code' || style === 'table') return encode({ question: prompt })
-  const matches = agent.retrieve(question)
-  const evidence = (!matches.length && /\b(background|yourself|your experience)\b/i.test(question) ? agent.highlights : matches)
+  const evidence = resumeEvidence({ brief, agent }, question)
     .filter(line => !/@|https?:|www\.|(?:\d[ ().+-]*){9}/i.test(line))
     .slice(0, 3).map(line => field(line, 200))
 

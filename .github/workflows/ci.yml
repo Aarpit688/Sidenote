@@ -30,10 +30,12 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: rustup default stable
       - name: Check synchronized versions and release ancestry
+        id: version
         shell: pwsh
         run: |
           $version = node scripts/version.mjs
           if ($LASTEXITCODE) { throw 'Versions disagree' }
+          "version=$version" >> $env:GITHUB_OUTPUT
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag must match app version' }
             git merge-base --is-ancestor HEAD origin/main
@@ -69,23 +71,41 @@ jobs:
             }
             if (!$app.MainWindowHandle -or !$app.Responding) { throw 'Window unavailable' }
           } finally {
-            if (!$app.HasExited) { $null = $app.CloseMainWindow() }
+            if (!$app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (!$app.WaitForExit(15000)) { throw 'App did not shut down' }
+            }
           }
           $files = @(Get-ChildItem "$dir/bundle/nsis/*-setup.exe")
           if ($files.Count -ne 1) { throw 'Expected one installer' }
           $file = $files[0]
           $hash = (Get-FileHash $file.FullName).Hash.ToLowerInvariant()
           "$hash  $($file.Name)" | Set-Content "$($file.FullName).sha256" -Encoding ascii
+      - name: Install and remove the packaged app on the hosted runner
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $setup = Get-Item 'src-tauri/target/release/bundle/nsis/*-setup.exe'
+          $dest = Join-Path $env:RUNNER_TEMP 'SidenoteInstallerTest'
+          if (Test-Path -LiteralPath $dest) { throw 'Expected a clean install directory' }
+          $install = Start-Process $setup.FullName -ArgumentList "/S /D=$dest" -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installation failed' }
+          $installed = Get-FileHash "$dest/sidenote.exe"
+          $built = Get-FileHash 'src-tauri/target/release/sidenote.exe'
+          if ($installed.Hash -ne $built.Hash) { throw 'Installed executable mismatch' }
+          $remove = Start-Process "$dest/uninstall.exe" -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path "$dest/sidenote.exe")) { throw 'Uninstall failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-production
+          name: windows-${{ contains(steps.version.outputs.version, '-beta.') && 'beta' || 'production' }}
           path: src-tauri/target/release/bundle/nsis/*-setup.exe*
           if-no-files-found: error
           retention-days: 14
 
   publish:
     needs: windows
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
     environment: production
     permissions:

@@ -67,6 +67,16 @@ fn wav(samples: &[i16]) -> Vec<u8> {
     out
 }
 
+fn audio_context(samples: usize) -> &'static str {
+    // Whisper uses 50 encoder positions per second. Keep over four seconds
+    // of padding for short prompts and full context for longer speech.
+    if samples <= 6 * 16000 {
+        "512"
+    } else {
+        "0"
+    }
+}
+
 fn recognize(samples: &[i16], signal: &Signal) -> Option<String> {
     let dir = runtime()?;
     let mut child = Command::new(dir.join("whisper-cli.exe"))
@@ -77,6 +87,8 @@ fn recognize(samples: &[i16], signal: &Signal) -> Option<String> {
             "--vad",
             "--vad-model",
             "vad.bin",
+            "-ac",
+            audio_context(samples.len()),
             "-nt",
             "-np",
             "-otxt",
@@ -286,6 +298,11 @@ mod tests {
         assert_eq!(samples.len(), 14400);
         assert_eq!(samples[0], 16383);
         assert_eq!(wav(&samples).len(), 28844);
+    }
+    #[test]
+    fn short_context_keeps_long_questions_intact() {
+        assert_eq!(audio_context(6 * 16000), "512");
+        assert_eq!(audio_context(6 * 16000 + 1), "0");
     }
     #[test]
     fn prompts() {
