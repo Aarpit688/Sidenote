@@ -7,7 +7,7 @@ import { emptyBrief, parseSkills, type Brief } from './agent'
 import { readResume, resumeLimit } from './resume'
 import { useMeetings, type Meeting } from './meetings'
 
-const input = 'mt-1.5 block w-full rounded-lg border bg-card px-3 py-2 text-[13px] font-normal leading-5 placeholder:text-muted-foreground focus:border-[var(--border-strong)]'
+const input = 'mt-1.5 block w-full rounded-lg border bg-card px-3 py-2 text-sm font-normal leading-5 placeholder:text-muted-foreground focus:border-[var(--border-strong)]'
 
 export function BriefForm({ meeting, onPrepared, onCancel }: {
   meeting?: Meeting
@@ -17,6 +17,8 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
   const [draft, setDraft] = useState(meeting?.brief ?? emptyBrief)
   const [error, setError] = useState('')
   const [importing, setImporting] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const [fileName, setFileName] = useState('')
   const upload = useRef<HTMLInputElement>(null)
   const prepare = useMeetings(state => state.prepare)
 
@@ -33,10 +35,12 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
   }
 
   async function importFile(file: File) {
+    if (saving || importing) return
     setImporting(true)
     setError('')
     try {
       const resume = await readResume(file)
+      setFileName(file.name)
       setDraft(previous => ({ ...previous, resume }))
     } catch {
       setError('We couldn’t read this file. Paste your resume or upload a TXT file or text-based PDF (up to 5 MB and 20 pages).')
@@ -66,11 +70,11 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
   }
 
   return (
-    <form onSubmit={submit} className="flex min-h-0 flex-col" autoComplete="off" spellCheck={false}>
+    <form onSubmit={submit} className="brief-form flex min-h-0 flex-col" autoComplete="off" spellCheck={false}>
       <div className="px-6 pt-5">
         <Dialog.Title className="text-lg font-semibold">{meeting ? 'Edit meeting' : 'New meeting'}</Dialog.Title>
         <Dialog.Description className="mt-1 text-xs leading-5 text-muted-foreground">
-          Add the role and your experience to personalize your answers. {isTauri() ? 'Your details stay on this device until you delete the meeting.' : 'Refreshing this page clears your details.'}
+          {isTauri() ? 'Your details stay on this device until you delete the meeting.' : 'Refreshing this page clears your details.'}
         </Dialog.Description>
       </div>
       <div className="overflow-y-auto px-6 py-5 text-[13px] font-medium">
@@ -84,7 +88,16 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
           <label>Required skills<input {...field('skills')} maxLength={800} placeholder="Python, SQL, AWS" /></label>
           <label>Required experience<input {...field('experience')} maxLength={300} placeholder="3+ years in backend development" /></label>
         </fieldset>
-        <div className="mt-5 border-t pt-4">
+        <div className="mt-5 border-t pt-4"
+          onDragOver={event => { event.preventDefault(); setDragging(true) }}
+          onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false) }}
+          onDrop={event => {
+            event.preventDefault()
+            setDragging(false)
+            const files = event.dataTransfer.files
+            if (files.length === 1) void importFile(files[0])
+            else setError('Drop one PDF or TXT file at a time.')
+          }}>
           <div className="flex items-center justify-between">
             <label htmlFor="resume" className="flex items-center gap-2 text-sm font-semibold text-primary"><FileText size={16} /> Resume</label>
             <input hidden type="file" aria-label="Import resume" ref={upload} accept=".pdf,.txt"
@@ -93,12 +106,21 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
                 event.target.value = ''
                 if (file) void importFile(file)
               }} />
-            <Button type="button" variant="outline" size="sm" disabled={importing} onClick={() => upload.current?.click()}>
-              <Paperclip /> {importing ? 'Importing…' : 'Import PDF or TXT'}
+            <Button type="button" variant="ghost" size="sm" disabled={importing || saving} onClick={() => upload.current?.click()}>
+              <Paperclip /> {importing ? 'Importing…' : fileName ? 'Replace file' : 'Import PDF or TXT'}
             </Button>
           </div>
+          {fileName && <div className="flex items-center justify-between gap-3 py-1 text-xs">
+            <span className="truncate text-muted-foreground">{fileName}</span>
+            <button type="button" disabled={importing || saving} onClick={() => {
+              setFileName('')
+              setDraft({ ...draft, resume: '' })
+              setError('')
+            }}>Remove</button>
+          </div>}
           <textarea id="resume" {...field('resume')} readOnly={importing} rows={4} maxLength={resumeLimit}
-            spellCheck={false} placeholder="Paste your resume here or import a PDF or TXT file." />
+            spellCheck={false} className={input + (dragging ? " ring-2 ring-primary" : " border-dashed")}
+            placeholder="Drop a PDF or TXT file here, or paste your resume." />
         </div>
       </div>
       <div className="border-t px-6 py-4">

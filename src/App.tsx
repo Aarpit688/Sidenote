@@ -9,6 +9,8 @@ import { Sidebar, type ChecklistState, type NavTab } from '@/components/Sidebar'
 import { WindowControls } from '@/components/WindowControls'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
+import { Preferences } from '@/features/meetings/Preferences'
+import { MeetingDialog } from '@/features/meetings/MeetingDialog'
 import { Home } from '@/features/home/Home'
 import { AudioSources } from '@/features/audio/AudioSources'
 import { CaptureControls } from '@/features/audio/CaptureControls'
@@ -22,6 +24,7 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(() =>
     preferences?.sidebarOpen ?? window.innerWidth >= 900,
   )
+  const [recent, setRecent] = useState<Meeting | null>(null)
   const [activeTab, setActiveTab] = useState<NavTab>('home')
   const [theme, setTheme] = useState<'dark' | 'light'>(preferences?.theme ?? 'dark')
   const [active, setActive] = useState<{ meeting: Meeting; restore: () => Promise<void> } | null>(null)
@@ -67,7 +70,11 @@ export function App() {
         return
       }
       const key = event.key.toLowerCase()
-      if (key === 'b') {
+      if (document.querySelector('[role=dialog]')) return
+      if (key === '5') {
+        event.preventDefault()
+        setActiveTab('preferences')
+      } else if (key === 'b') {
         event.preventDefault()
         setSidebarOpen(prev => !prev)
       } else if (key === '1') {
@@ -178,9 +185,16 @@ export function App() {
           activeTab={activeTab}
           checklist={checklist}
           onSelect={handleSelectNav}
+          onRecent={meeting => {
+            handleSelectNav('home')
+            useMeetings.getState().selectTab(meeting.ended ? 'past' : 'today')
+            setRecent(meeting)
+          }}
           onCloseMobile={() => setSidebarOpen(false)}
         />
 
+        {recent && <MeetingDialog initial={recent} close={() => setRecent(null)}
+          activate={async meeting => { await activate(meeting); setRecent(null) }} />}
         <div className="workspace-scroll min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl border bg-workspace">
           <main
             key={activeTab}
@@ -189,7 +203,7 @@ export function App() {
             {failed && <p role="alert" className="mb-4 text-sm">We couldn’t save your changes. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
             {unfinished && <p role="alert" className="mb-4 text-sm">Your meeting ended, but we couldn’t move it to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
             {restoreError && <p role="alert" className="mb-4 text-sm">Restart Sidenote to restore your window settings.</p>}
-            {activeTab === 'home' ? (
+            {activeTab === 'preferences' ? <Preferences /> : activeTab === 'home' ? (
               <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />
             ) : activeTab === 'meetings' ? (
               <AudioSources back={() => setActiveTab('home')} preflight={async () => {

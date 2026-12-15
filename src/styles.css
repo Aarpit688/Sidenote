@@ -12,58 +12,56 @@
   --color-primary: var(--accent-toggle);
   --color-primary-foreground: var(--fg-btn-primary);
   --color-secondary: var(--bg-secondary);
-  --font-sans: "DM Sans Variable", sans-serif;
+  --font-sans: "Inter Variable", sans-serif;
   --font-serif: "Newsreader Variable", Georgia, serif;
 }
 
 :root {
   color-scheme: dark;
-  --bg-shell: #111216;
-  --bg-workspace: #1b1c22;
-  --bg-card: #15161b;
-  --bg-card-inset: #0e0e0d;
-  --bg-card-elevated: #23242c;
-  --bg-secondary: #2a2b34;
-  --bg-hover: rgba(255, 255, 255, 0.055);
-  --bg-active-nav: #f3f3fa;
-  --fg-active-nav: #141413;
-  --bg-active-pill: #f3f3fa;
-  --fg-active-pill: #141413;
-  --paper: #8497c1;
-  --bg-btn-primary: #b4baff;
-  --bg-btn-primary-hover: #c9cdff;
-  --fg-btn-primary: #141413;
-  --accent-toggle: #b4baff;
-  --fg-primary: #f3f3fa;
-  --fg-muted: #a9abb9;
-  --border-subtle: #30313b;
-  --border-strong: #3e404d;
-  --shadow-popover: 0 16px 36px rgba(0, 0, 0, 0.45);
+  --bg-shell: #111111;
+  --bg-workspace: #181818;
+  --bg-card: #1e1e1e;
+  --bg-card-inset: #141414;
+  --bg-card-elevated: #222222;
+  --bg-secondary: #292929;
+  --bg-hover: rgb(255 255 255 / 5%);
+  --bg-active-pill: #f4f4f4;
+  --fg-active-pill: #141414;
+  --paper: #ad927c;
+  --bg-btn-primary: #f4f4f4;
+  --bg-btn-primary-hover: #fff;
+  --fg-btn-primary: #141414;
+  --accent-toggle: #e8a87c;
+  --ready: #82cba5;
+  --fg-primary: #f5f5f5;
+  --fg-muted: #aaa9a7;
+  --border-subtle: #303030;
+  --border-strong: #414141;
+  --shadow-popover: 0 16px 36px rgb(0 0 0 / 45%);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-shell: #f4f5f9;
-  --bg-workspace: #ffffff;
-  --bg-card: #f6f7fa;
-  --bg-card-inset: #ffffff;
-  --bg-card-elevated: #ffffff;
-  --bg-secondary: #ecedf4;
-  --bg-hover: rgba(24, 24, 22, 0.045);
-  --bg-active-nav: #eae7df;
-  --fg-active-nav: #1a1917;
-  --bg-active-pill: #ffffff;
+  --bg-shell: #f5f4f1;
+  --bg-workspace: #fff;
+  --bg-card: #faf9f7;
+  --bg-card-inset: #fff;
+  --bg-card-elevated: #fff;
+  --bg-secondary: #efeeeb;
+  --bg-hover: rgb(32 26 20 / 5%);
+  --bg-active-pill: #fff;
   --fg-active-pill: #1a1917;
-  --paper: #62759b;
-  --bg-btn-primary: #5049b6;
-  --bg-btn-primary-hover: #423b9d;
-  --fg-btn-primary: #fdfcfa;
-  --accent-toggle: #5049b6;
+  --paper: #99775c;
+  --bg-btn-primary: #20201f;
+  --bg-btn-primary-hover: #383734;
+  --fg-btn-primary: #fff;
+  --accent-toggle: #984917;
+  --ready: #226844;
   --fg-primary: #1a1917;
-  --fg-muted: #6e6c65;
+  --fg-muted: #686660;
   --border-subtle: #e7e3da;
   --border-strong: #d4cfc3;
-  --shadow-popover: 0 14px 32px rgba(24, 22, 18, 0.12);
+  --shadow-popover: 0 14px 32px rgb(24 22 18 / 12%);
 }
 
 @layer base {
@@ -115,7 +113,7 @@
 
 .popover-surface[role="dialog"] {
   transform-origin: center;
-  animation-duration: 200ms;
+  animation-duration: 220ms;
 }
 
 .view-enter {
@@ -177,4 +175,12 @@
   border-radius: 9999px;
   background: var(--border-strong);
   background-clip: padding-box;
+}
+
+@media (max-height: 680px) {
+  .brief-form fieldset { row-gap: 8px; }
+  .brief-form textarea { height: 64px; }
+  .brief-form .overflow-y-auto { padding-block: 10px; }
+  .brief-form input, .brief-form textarea { margin-top: 3px; padding-block: 5px; }
+  .brief-form fieldset + div { margin-top: 10px; padding-top: 6px; }
 }

@@ -73,7 +73,7 @@ test('simulated desktop capture requires consent, shows levels and stops on over
   await expect(page.getByRole('meter')).toHaveCount(0)
   await button('Resume').click()
   await expect(page.getByRole('meter')).toBeVisible()
-  await button('Back to Home').click()
+  await button('Back to Meetings').click()
   await button('New meeting').click()
   for (const [label, value] of Object.entries({
     'Job role': 'Engineer', 'Job description': 'Build products', 'Required skills': 'SQL',

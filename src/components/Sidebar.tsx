@@ -3,17 +3,19 @@ import {
   Circle,
   ChevronDown,
   Headphones,
-  LayoutGrid,
+  CalendarDays,
+  Settings2,
   MicOff,
   ShieldCheck,
   SlidersHorizontal,
   X,
 } from 'lucide-react'
+import { useMeetings, type Meeting } from '@/features/meetings/meetings'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Tooltip } from './ui/tooltip'
 
-export type NavTab = 'home' | 'meetings' | 'shortcuts' | 'privacy'
+export type NavTab = 'home' | 'meetings' | 'shortcuts' | 'privacy' | 'preferences'
 
 type NavItem = {
   id: NavTab
@@ -23,12 +25,13 @@ type NavItem = {
 }
 
 const primaryNav: NavItem[] = [
-  { id: 'home', label: 'Home', shortcut: 'Ctrl+1', icon: LayoutGrid },
+  { id: 'home', label: 'Meetings', shortcut: 'Ctrl+1', icon: CalendarDays },
   { id: 'meetings', label: 'Audio sources', shortcut: 'Ctrl+2', icon: Headphones },
   { id: 'shortcuts', label: 'Shortcuts', shortcut: 'Ctrl+3', icon: SlidersHorizontal },
 ]
 
 const footerNav: NavItem[] = [
+  { id: 'preferences', label: 'Preferences', shortcut: 'Ctrl+5', icon: Settings2 },
   { id: 'privacy', label: 'Privacy & safety', shortcut: 'Ctrl+4', icon: ShieldCheck },
 ]
 
@@ -57,13 +60,16 @@ export function Sidebar({
   checklist,
   onSelect,
   onCloseMobile,
+  onRecent,
 }: {
   open: boolean
   activeTab: NavTab
   checklist: ChecklistState
   onSelect: (tab: NavTab) => void
+  onRecent: (meeting: Meeting) => void
   onCloseMobile: () => void
 }) {
+  const meetings = useMeetings(state => state.meetings)
   const setupSteps: Array<{ label: string; done: boolean; target: NavTab }> = [
     { label: 'Review privacy & safety', done: checklist.privacyReviewed, target: 'privacy' },
     { label: 'Check meeting audio', done: checklist.audioTested, target: 'meetings' },
@@ -85,7 +91,7 @@ export function Sidebar({
         aria-label="Primary navigation"
         className={cn(
           'flex min-h-0 shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain px-[9px] py-2.5 select-none',
-          'transition-[width,transform] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
+          'transition-[width,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
           open
             ? 'fixed inset-y-11 left-0 z-40 w-[232px] translate-x-0 border-r bg-background px-3 py-3 min-[760px]:static min-[760px]:inset-auto min-[760px]:w-[232px] min-[760px]:translate-x-0 min-[760px]:border-r-0 min-[760px]:bg-transparent min-[760px]:px-[9px] min-[760px]:py-2.5'
             : 'w-[58px] min-[760px]:w-[58px]',
@@ -104,10 +110,8 @@ export function Sidebar({
                   open ? 'visible opacity-100' : 'invisible opacity-0',
                 )}
               >
-                <span className="text-[15px] font-semibold tracking-tight">Sidenote</span>
-                <span className="rounded-md border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                  Local
-                </span>
+                <span className="text-[17px] font-semibold tracking-tight">Sidenote</span>
+
               </span>
             </div>
             {open && (
@@ -122,7 +126,8 @@ export function Sidebar({
             )}
           </div>
 
-          <nav className="flex flex-col gap-1.5">
+          <nav className="flex flex-col gap-1">
+            {open && <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">Workspace</p>}
             {primaryNav.map(({ id, label, shortcut, icon: Icon }) => {
               const active = activeTab === id
               return (
@@ -133,9 +138,9 @@ export function Sidebar({
                     aria-label={open ? undefined : label}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-9 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
+                      'flex h-9 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium motion-safe:transition-colors motion-safe:duration-160',
                       active
-                        ? 'bg-primary/10 text-primary font-semibold'
+                        ? 'bg-secondary text-foreground [&_svg]:text-primary font-semibold'
                         : 'text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground',
                     )}
                   >
@@ -156,13 +161,26 @@ export function Sidebar({
               )
             })}
           </nav>
+          {open && meetings.length > 0 && (
+            <nav aria-label="Recent meetings" className="space-y-1">
+              <p className="mb-2 px-3 text-xs font-medium text-muted-foreground">Recent</p>
+              {meetings.slice(0, 3).map(meeting => (
+                <button key={meeting.id} onClick={() => onRecent(meeting)}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-[var(--bg-hover)]">
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary/70" />
+                  <span className="truncate">{meeting.brief.company || meeting.brief.role}</span>
+                  {meeting.brief.company && <span className="sr-only">{meeting.brief.role}</span>}
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
 
         <div className="space-y-4 pt-6">
           <div
             aria-hidden={!open}
             className={cn(
-              'grid transition-[grid-template-rows,opacity,visibility] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
+              'grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
               open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible pointer-events-none grid-rows-[0fr] opacity-0',
             )}
           >
@@ -210,9 +228,9 @@ export function Sidebar({
                     aria-label={open ? undefined : label}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-9 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
+                      'flex h-9 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium motion-safe:transition-colors motion-safe:duration-160',
                       active
-                        ? 'bg-primary/10 text-primary font-semibold'
+                        ? 'bg-secondary text-foreground [&_svg]:text-primary font-semibold'
                         : 'text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground',
                     )}
                   >

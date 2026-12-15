@@ -59,20 +59,20 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[22px] font-semibold tracking-tight">Audio sources</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Audio sources</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose where Sidenote listens and test what others can see when you share your screen.
+            Choose an app and check your overlay before the call.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={back}>Back to Home</Button>
+        <Button variant="outline" size="sm" onClick={back}>Back to Meetings</Button>
       </div>
 
-      <section className="space-y-5 rounded-2xl border bg-card p-6">
+      <section className="space-y-5 border-t pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Headphones size={17} className="text-muted-foreground" />
             <div>
-              <h3 className="text-sm font-semibold">Meeting audio</h3>
+              <h3 className="text-base font-semibold">Meeting audio</h3>
               <p className="text-xs text-muted-foreground">
                 Sidenote listens to the app you choose. Your microphone stays off.
               </p>
@@ -324,10 +324,10 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
         {(error || issue) && <p className="text-sm text-red-400" role="alert">{error || issue}</p>}
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-6">
+      <section className="flex flex-wrap items-center justify-between gap-4 border-t py-6">
         <div className="max-w-lg space-y-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold">Screen sharing</h3>
+            <h3 className="text-base font-semibold">Screen sharing</h3>
             <span className="rounded-md border bg-workspace px-2 py-0.5 text-[11px] text-muted-foreground">
               Before you share
             </span>

@@ -7,13 +7,14 @@ import { BriefForm } from './BriefForm'
 import { Context } from './Context'
 import { useMeetings, type Meeting } from './meetings'
 
-export function MeetingDialog({ initial, close, activate }: {
+export function MeetingDialog({ initial, close, activate, edit }: {
+  edit?: boolean
   initial: Meeting | null
   close: () => void
   activate: (meeting: Meeting) => Promise<void>
 }) {
   const [meeting, setMeeting] = useState(initial)
-  const [editing, setEditing] = useState(!initial)
+  const [editing, setEditing] = useState(!initial || !!edit)
   const [deleteError, setDeleteError] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [available, setAvailable] = useState(false)

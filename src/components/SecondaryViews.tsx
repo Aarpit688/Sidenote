@@ -6,7 +6,7 @@ export function SecondaryView({
   tab,
   onReturnHome,
 }: {
-  tab: Exclude<NavTab, 'home' | 'meetings'>
+  tab: Exclude<NavTab, 'home' | 'meetings' | 'preferences'>
   onReturnHome: () => void
 }) {
   if (tab === 'shortcuts') {
@@ -14,13 +14,13 @@ export function SecondaryView({
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[22px] font-semibold tracking-tight">Keyboard shortcuts</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">Keyboard shortcuts</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               On Windows, you can use the overlay shortcuts while you’re in another app. For other shortcuts, switch to Sidenote.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={onReturnHome}>
-            Back to Home
+            Back to Meetings
           </Button>
         </div>
         <div className="divide-y rounded-2xl border bg-card">
@@ -29,7 +29,7 @@ export function SecondaryView({
             ['Ctrl + Shift + F9', 'Hide or show the overlay content'],
             ['Ctrl + Shift + F10 / F11', 'Scroll the overlay up or down'],
             ['Ctrl + B', 'Toggle sidebar'],
-            ['Ctrl + 1 / 2 / 3 / 4', 'Switch between Home, Audio sources, Shortcuts, and Privacy'],
+            ['Ctrl + 1 / 2 / 3 / 4 / 5', 'Switch between Meetings, Audio sources, Shortcuts, Privacy and Preferences'],
             ['Tab / Shift + Tab', 'Move between controls'],
             ['Enter / Space', 'Activate the focused control'],
             ['Escape', 'Dismiss a dialog, cancel an edit or hide the overlay'],
@@ -48,13 +48,13 @@ export function SecondaryView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[22px] font-semibold tracking-tight">Privacy &amp; safety</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Privacy &amp; safety</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             See when Sidenote listens, what it saves and how to check screen sharing.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={onReturnHome}>
-          Back to Home
+          Back to Meetings
         </Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">

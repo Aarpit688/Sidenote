@@ -1,5 +1,5 @@
 import { isTauri } from '@tauri-apps/api/core'
-import { ChevronRight, Headphones, LockKeyhole, Plus } from 'lucide-react'
+import { Headphones, LockKeyhole, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -13,15 +13,18 @@ export function Home({ onAudioSources, activate }: {
 }) {
   const { meetings, tab: meetingTab, selectTab: setMeetingTab } = useMeetings()
   const [dialog, setDialog] = useState<Meeting | 'new' | null>(null)
+  const [edit, setEdit] = useState(false)
+  const visible = meetings.filter(meeting => meeting.ended === (meetingTab === 'past'))
+  const firstMeeting = !visible.length && meetingTab === 'today'
+  const create = <Button onClick={() => setDialog('new')}><Plus /> New meeting</Button>
   const phase = useAudio(state => state.phase)
   const status = phaseLabel[phase]
-  const visible = meetings.filter(meeting => meeting.ended === (meetingTab === 'past'))
 
   return (
     <div className="flex min-h-[calc(100dvh-134px)] flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-sans text-[26px] font-semibold tracking-tight">Meetings</h1>
-        <Button onClick={() => setDialog('new')}><Plus /> New meeting</Button>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight">Meetings</h1>
+        {!firstMeeting && create}
       </header>
 
       <section className="mt-6 flex flex-1 flex-col">
@@ -52,7 +55,7 @@ export function Home({ onAudioSources, activate }: {
             className="flex items-center gap-2 rounded-md py-2 text-xs text-muted-foreground hover:text-foreground">
             <Headphones size={15} /> Audio sources
             <span className={cn('border-l pl-2', phase !== 'idle' && 'text-primary')} role="status">
-              Capture {status.toLowerCase()}
+              {phase === 'idle' ? 'Capture off' : status}
             </span>
           </button>
         </div>
@@ -60,43 +63,36 @@ export function Home({ onAudioSources, activate }: {
         {visible.length ? (
           <ul key={meetingTab} className="meeting-results my-2 flex-1 divide-y">
             {visible.map(meeting => {
-              const matched = meeting.agent.skills.filter(s => s.mentioned).slice(0, 3)
+              const { role, company, experience } = meeting.brief
+              const name = company || role
+              const hue = [...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 360, 0)
               return (
-                <li key={meeting.id}>
-                  <button
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-4 text-left transition-colors hover:bg-[var(--bg-hover)]"
-                    onClick={() => setDialog(meeting)}
-                  >
-                    <span className="min-w-0 flex-1 space-y-1">
-                      <span className="block truncate text-sm font-medium">{meeting.brief.role}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {[meeting.brief.company, meeting.brief.experience].filter(Boolean).join(' · ') || 'Interview'}
+                <li key={meeting.id} className="flex flex-wrap items-center gap-3 py-5">
+                  <button className="flex min-w-0 flex-[1_1_260px] items-start gap-3 rounded-lg text-left"
+                    onClick={() => setDialog(meeting)}>
+                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl text-base font-semibold"
+                      style={{ background: 'hsl(' + hue + ' 35% 84%)', color: 'hsl(' + hue + ' 45% 22%)' }}>
+                      {[...name][0]?.toUpperCase()}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{role}</span>
+                      <span className="mt-1 block truncate text-[13px] text-muted-foreground">
+                        {[company, experience].filter(Boolean).join(' \u00b7 ')}
                       </span>
-                      {matched.length > 0 && (
-                        <span className="flex flex-wrap gap-1 pt-0.5">
-                          {matched.map(skill => (
-                            <span
-                              key={skill.name}
-                              className="rounded border bg-workspace px-1.5 py-0.5 text-[10.5px] text-muted-foreground"
-                            >
-                              {skill.name}
-                            </span>
-                          ))}
-                        </span>
-                      )}
+                      <span className="mt-2 flex flex-wrap gap-1.5">
+                        {meeting.agent.skills.slice(0, 3).map(skill => (
+                          <span key={skill.name} className="max-w-full truncate rounded-md bg-secondary px-2 py-1 text-xs text-muted-foreground">{skill.name}</span>
+                        ))}
+                      </span>
                     </span>
-                    <span
-                      className={cn(
-                        'rounded-md px-2 py-0.5 text-[11px] font-medium',
-                        meeting.ended
-                          ? 'border bg-workspace text-muted-foreground'
-                          : 'bg-primary/10 text-primary font-semibold',
-                      )}
-                    >
-                      {meeting.ended ? 'Ended' : 'Ready'}
+                    <span className={cn('flex items-center gap-1.5 pt-1 text-xs font-medium', meeting.ended ? 'text-muted-foreground' : 'text-[var(--ready)]')}>
+                      <span className="size-1.5 rounded-full bg-current" />{meeting.ended ? 'Ended' : 'Ready'}
                     </span>
-                    <ChevronRight size={14} className="text-muted-foreground" />
                   </button>
+                  <div className="ml-auto flex items-center gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => { setEdit(true); setDialog(meeting) }}><Pencil /> Edit</Button>
+                    <Button variant="secondary" size="sm" onClick={() => setDialog(meeting)}>{meeting.ended ? 'Reopen' : 'Review'}</Button>
+                  </div>
                 </li>
               )
             })}
@@ -115,13 +111,14 @@ export function Home({ onAudioSources, activate }: {
               </g>
             </svg>
             <p className="text-lg font-semibold tracking-tight">
-              {meetingTab === 'today' ? 'No meetings yet' : 'No past meetings yet'}
+              {meetingTab === 'today' ? 'Prepare for your interview' : 'No past meetings yet'}
             </p>
             <p className="mt-1.5 max-w-[340px] text-sm leading-6 text-muted-foreground">
               {meetingTab === 'today'
-                ? 'Create a meeting with the job description and your resume to tailor answers to the role.'
+                ? 'Add the job details and your resume to personalize your interview answers.'
                 : 'When you end a meeting, you’ll find it here. You can reopen it anytime.'}
             </p>
+            {firstMeeting && <div className="mt-5">{create}</div>}
           </div>
         )}
         <div className="flex items-center gap-2 pt-5 text-xs text-muted-foreground">
@@ -130,7 +127,7 @@ export function Home({ onAudioSources, activate }: {
         </div>
       </section>
       {dialog && <MeetingDialog initial={dialog === 'new' ? null : dialog}
-        close={() => setDialog(null)} activate={activate} />}
+        edit={edit} close={() => { setDialog(null); setEdit(false) }} activate={activate} />}
     </div>
   )
 }
