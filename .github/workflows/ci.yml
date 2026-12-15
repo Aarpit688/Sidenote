@@ -80,7 +80,8 @@ jobs:
           if ($files.Count -ne 1) { throw 'Expected one installer' }
           $file = $files[0]
           $hash = (Get-FileHash $file.FullName).Hash.ToLowerInvariant()
-          "$hash  $($file.Name)" | Set-Content "$($file.FullName).sha256" -Encoding ascii
+          # Keep the filename free of carriage returns for Unix checksum tools.
+          "$hash  $($file.Name)`n" | Set-Content "$($file.FullName).sha256" -Encoding ascii -NoNewline
       - name: Install and remove the packaged app on the hosted runner
         if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
         timeout-minutes: 10
@@ -91,9 +92,8 @@ jobs:
           if (Test-Path -LiteralPath $dest) { throw 'Expected a clean install directory' }
           $install = Start-Process $setup.FullName -ArgumentList "/S /D=$dest" -WindowStyle Hidden -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw 'Installation failed' }
-          $installed = Get-FileHash "$dest/sidenote.exe"
-          $built = Get-FileHash 'src-tauri/target/release/sidenote.exe'
-          if ($installed.Hash -ne $built.Hash) { throw 'Installed executable mismatch' }
+          node scripts/verify-nsis.mjs 'src-tauri/target/release/sidenote.exe' "$dest/sidenote.exe"
+          if ($LASTEXITCODE) { throw 'Installed executable mismatch' }
           $remove = Start-Process "$dest/uninstall.exe" -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path "$dest/sidenote.exe")) { throw 'Uninstall failed' }
       - uses: actions/upload-artifact@v4
@@ -119,4 +119,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check *.sha256
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Sidenote $GITHUB_REF_NAME" --notes "Unsigned Windows x64 installer. Setup downloads approximately 570 MB of local speech and answer models plus runtime files in the background." *.exe *.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Sidenote $GITHUB_REF_NAME" --notes "Unsigned Windows x64 installer. Windows may show an unknown publisher or SmartScreen warning. Compare the installer SHA-256 hash with the attached .sha256 file before running it. Do not install if they differ. Setup downloads approximately 570 MB of local speech and answer models plus runtime files in the background." *.exe *.sha256
