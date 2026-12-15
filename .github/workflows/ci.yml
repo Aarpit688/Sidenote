@@ -41,10 +41,10 @@ jobs:
           }
       - run: npm ci
       - name: Verify local English recognition with synthetic speech
+        shell: powershell
         run: |
-          npm run speech:setup
-          if ($LASTEXITCODE) { exit 1 }
-          npm run speech:test
+          & ./scripts/setup-speech.ps1
+          & ./scripts/test-speech.ps1
       - run: npm run check
       - run: npm run test:e2e
       - run: npm run check:rust
