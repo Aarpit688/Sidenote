@@ -119,4 +119,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check *.sha256
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Sidenote $GITHUB_REF_NAME" --notes "Unsigned Windows x64 installer. Windows may show an unknown publisher or SmartScreen warning. Compare the installer SHA-256 hash with the attached .sha256 file before running it. Do not install if they differ. Setup downloads approximately 570 MB of local speech and answer models plus runtime files in the background." *.exe *.sha256
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Sidenote for Windows x64 prepares interview sessions from a resume and job details. It transcribes selected application audio in English and suggests answers in a customizable overlay.
+
+          **Installation**
+
+          Download the setup executable and matching SHA-256 file below. The installer is unsigned, so Windows may show an unknown publisher or SmartScreen warning. Compare the installer SHA-256 hash with the attached checksum before running it. Do not install if they differ. Setup downloads approximately 570 MB of local speech and answer models plus runtime files in the background.
+
+          **Before a session**
+
+          Use only when everyone agrees to transcription and the interviewer permits AI assistance. Local processing is the default. Optional Groq processing sends questions and relevant resume excerpts with per-meeting permission. Review suggestions for accuracy.
+
+          Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sidenote $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" *.exe *.sha256
