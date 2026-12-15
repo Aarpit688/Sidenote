@@ -1,6 +1,6 @@
 import { isTauri } from '@tauri-apps/api/core'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowRight, Paperclip } from 'lucide-react'
+import { ArrowRight, BriefcaseBusiness, FileText, Paperclip } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { emptyBrief, parseSkills, type Brief } from './agent'
@@ -67,23 +67,26 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
 
   return (
     <form onSubmit={submit} className="flex min-h-0 flex-col" autoComplete="off" spellCheck={false}>
-      <div className="border-b px-6 py-5">
+      <div className="px-6 pt-5">
         <Dialog.Title className="text-lg font-semibold">{meeting ? 'Edit meeting' : 'New meeting'}</Dialog.Title>
         <Dialog.Description className="mt-1 text-xs leading-5 text-muted-foreground">
           Add the role and your experience to personalize your answers. {isTauri() ? 'Your details stay on this device until you delete the meeting.' : 'Refreshing this page clears your details.'}
         </Dialog.Description>
       </div>
-      <div className="grid gap-4 overflow-y-auto px-6 py-5 text-[13px] font-medium sm:grid-cols-2">
-        <label>Job role<input {...field('role')} maxLength={120} placeholder="Backend engineer" /></label>
-        <label>Company (optional)<input {...field('company')} maxLength={100} /></label>
-        <label className="sm:col-span-2">Job description
-          <textarea {...field('description')} rows={3} maxLength={20000} placeholder="Paste the job description, including responsibilities and requirements" />
-        </label>
-        <label>Required skills<input {...field('skills')} maxLength={800} placeholder="Python, SQL, AWS" /></label>
-        <label>Required experience<input {...field('experience')} maxLength={300} placeholder="3+ years in backend development" /></label>
-        <div className="sm:col-span-2">
+      <div className="overflow-y-auto px-6 py-5 text-[13px] font-medium">
+        <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <legend className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary"><BriefcaseBusiness size={16} /> Position</legend>
+          <label>Job role<input {...field('role')} maxLength={120} placeholder="Backend engineer" /></label>
+          <label>Company (optional)<input {...field('company')} maxLength={100} /></label>
+          <label className="sm:col-span-2">Job description
+            <textarea {...field('description')} rows={3} maxLength={20000} placeholder="Paste the job description, including responsibilities and requirements" />
+          </label>
+          <label>Required skills<input {...field('skills')} maxLength={800} placeholder="Python, SQL, AWS" /></label>
+          <label>Required experience<input {...field('experience')} maxLength={300} placeholder="3+ years in backend development" /></label>
+        </fieldset>
+        <div className="mt-5 border-t pt-4">
           <div className="flex items-center justify-between">
-            <label htmlFor="resume">Resume</label>
+            <label htmlFor="resume" className="flex items-center gap-2 text-sm font-semibold text-primary"><FileText size={16} /> Resume</label>
             <input hidden type="file" aria-label="Import resume" ref={upload} accept=".pdf,.txt"
               onChange={event => {
                 const file = event.target.files?.[0]
@@ -94,7 +97,7 @@ export function BriefForm({ meeting, onPrepared, onCancel }: {
               <Paperclip /> {importing ? 'Importing…' : 'Import PDF or TXT'}
             </Button>
           </div>
-          <textarea id="resume" {...field('resume')} readOnly={importing} rows={5} maxLength={resumeLimit}
+          <textarea id="resume" {...field('resume')} readOnly={importing} rows={4} maxLength={resumeLimit}
             spellCheck={false} placeholder="Paste your resume here or import a PDF or TXT file." />
         </div>
       </div>

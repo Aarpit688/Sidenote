@@ -18,45 +18,47 @@
 
 :root {
   color-scheme: dark;
-  --bg-shell: #121211;
-  --bg-workspace: #1b1b19;
-  --bg-card: #151514;
+  --bg-shell: #111216;
+  --bg-workspace: #1b1c22;
+  --bg-card: #15161b;
   --bg-card-inset: #0e0e0d;
-  --bg-card-elevated: #232321;
-  --bg-secondary: #262624;
+  --bg-card-elevated: #23242c;
+  --bg-secondary: #2a2b34;
   --bg-hover: rgba(255, 255, 255, 0.055);
-  --bg-active-nav: #f5f3ee;
+  --bg-active-nav: #f3f3fa;
   --fg-active-nav: #141413;
-  --bg-active-pill: #f5f3ee;
+  --bg-active-pill: #f3f3fa;
   --fg-active-pill: #141413;
-  --bg-btn-primary: #f5f3ee;
-  --bg-btn-primary-hover: #ffffff;
+  --paper: #8497c1;
+  --bg-btn-primary: #b4baff;
+  --bg-btn-primary-hover: #c9cdff;
   --fg-btn-primary: #141413;
-  --accent-toggle: #f5f3ee;
-  --fg-primary: #f5f3ee;
-  --fg-muted: #9e9c96;
-  --border-subtle: #272724;
-  --border-strong: #383834;
+  --accent-toggle: #b4baff;
+  --fg-primary: #f3f3fa;
+  --fg-muted: #a9abb9;
+  --border-subtle: #30313b;
+  --border-strong: #3e404d;
   --shadow-popover: 0 16px 36px rgba(0, 0, 0, 0.45);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-shell: #f4f2ed;
+  --bg-shell: #f4f5f9;
   --bg-workspace: #ffffff;
-  --bg-card: #f6f4ef;
+  --bg-card: #f6f7fa;
   --bg-card-inset: #ffffff;
   --bg-card-elevated: #ffffff;
-  --bg-secondary: #ece9e1;
+  --bg-secondary: #ecedf4;
   --bg-hover: rgba(24, 24, 22, 0.045);
   --bg-active-nav: #eae7df;
   --fg-active-nav: #1a1917;
   --bg-active-pill: #ffffff;
   --fg-active-pill: #1a1917;
-  --bg-btn-primary: #1a1917;
-  --bg-btn-primary-hover: #2c2b28;
+  --paper: #62759b;
+  --bg-btn-primary: #5049b6;
+  --bg-btn-primary-hover: #423b9d;
   --fg-btn-primary: #fdfcfa;
-  --accent-toggle: #1a1917;
+  --accent-toggle: #5049b6;
   --fg-primary: #1a1917;
   --fg-muted: #6e6c65;
   --border-subtle: #e7e3da;

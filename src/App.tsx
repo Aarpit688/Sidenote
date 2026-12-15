@@ -123,7 +123,7 @@ export function App() {
   const handleSelectNav = (tab: NavTab) => {
     setActiveTab(tab)
     if (tab === 'privacy') setPrivacyReviewed(true)
-    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    if (typeof window !== 'undefined' && window.innerWidth < 760) {
       setSidebarOpen(false)
     }
   }

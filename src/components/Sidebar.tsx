@@ -1,6 +1,7 @@
 import {
   CheckCircle2,
   Circle,
+  ChevronDown,
   Headphones,
   LayoutGrid,
   MicOff,
@@ -39,7 +40,7 @@ export type ChecklistState = {
 
 function BrandMark() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-primary">
       <path
         d="M5 12v4M9.5 7v10M14 5v12M18.5 9v6"
         stroke="currentColor"
@@ -69,13 +70,12 @@ export function Sidebar({
     { label: 'Test screen sharing', done: checklist.shareVerified, target: 'meetings' },
   ]
   const doneCount = setupSteps.filter((step) => step.done).length
-  const progressPercent = Math.round((doneCount / setupSteps.length) * 100)
 
   return (
     <>
       <div
         className={cn(
-          'fixed inset-0 z-30 bg-black/45 transition-opacity duration-150 md:hidden',
+          'fixed inset-0 z-30 bg-black/45 transition-opacity duration-150 min-[760px]:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
         aria-hidden="true"
@@ -87,8 +87,8 @@ export function Sidebar({
           'flex min-h-0 shrink-0 flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain px-[9px] py-2.5 select-none',
           'transition-[width,transform] duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
           open
-            ? 'fixed inset-y-11 left-0 z-40 w-[232px] translate-x-0 border-r bg-background px-3 py-3 md:static md:inset-auto md:w-[232px] md:translate-x-0 md:border-r-0 md:bg-transparent md:px-[9px] md:py-2.5'
-            : 'w-[58px] md:w-[58px]',
+            ? 'fixed inset-y-11 left-0 z-40 w-[232px] translate-x-0 border-r bg-background px-3 py-3 min-[760px]:static min-[760px]:inset-auto min-[760px]:w-[232px] min-[760px]:translate-x-0 min-[760px]:border-r-0 min-[760px]:bg-transparent min-[760px]:px-[9px] min-[760px]:py-2.5'
+            : 'w-[58px] min-[760px]:w-[58px]',
         )}
       >
         <div className="space-y-6">
@@ -115,7 +115,7 @@ export function Sidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation"
-                className="rounded-md p-1 text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground md:hidden"
+                className="rounded-md p-1 text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground min-[760px]:hidden"
               >
                 <X size={14} />
               </button>
@@ -133,9 +133,9 @@ export function Sidebar({
                     aria-label={open ? undefined : label}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-10 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
+                      'flex h-9 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
                       active
-                        ? 'bg-[var(--bg-active-nav)] text-[var(--fg-active-nav)] font-semibold'
+                        ? 'bg-primary/10 text-primary font-semibold'
                         : 'text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground',
                     )}
                   >
@@ -167,19 +167,14 @@ export function Sidebar({
             )}
           >
             <div className="min-h-0 overflow-hidden">
-              <div className="rounded-xl border bg-[var(--bg-card-inset)] p-3.5">
-                <div className="flex items-center justify-between text-xs font-semibold">
+              <details open={doneCount < setupSteps.length} className="group px-3">
+                <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-xs font-semibold">
                   <span>Setup checklist</span>
-                  <span className="text-[11px] font-normal text-muted-foreground">
+                  <span className="ml-auto text-[11px] font-normal text-muted-foreground">
                     {doneCount}/{setupSteps.length}
                   </span>
-                </div>
-                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-secondary">
-                  <div
-                    className="h-full rounded-full bg-[var(--accent-toggle)] transition-[width] duration-200"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
+                  <ChevronDown size={13} className="text-muted-foreground group-open:rotate-180" />
+                </summary>
                 <ul className="mt-3 space-y-1">
                   {setupSteps.map((step) => (
                     <li key={step.label}>
@@ -200,7 +195,7 @@ export function Sidebar({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             </div>
           </div>
 
@@ -215,9 +210,9 @@ export function Sidebar({
                     aria-label={open ? undefined : label}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-10 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
+                      'flex h-9 w-full items-center overflow-hidden rounded-lg text-[13px] font-medium transition-colors',
                       active
-                        ? 'bg-[var(--bg-active-nav)] text-[var(--fg-active-nav)] font-semibold'
+                        ? 'bg-primary/10 text-primary font-semibold'
                         : 'text-muted-foreground hover:bg-[var(--bg-hover)] hover:text-foreground',
                     )}
                   >
