@@ -3,7 +3,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { Moon, PanelLeft, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { About } from '@/components/About'
-import { AccountPopover, NotificationsPopover } from '@/components/Popovers'
+import { SponsorButton } from '@/components/Popovers'
 import { SecondaryView } from '@/components/SecondaryViews'
 import { Sidebar, type ChecklistState, type NavTab } from '@/components/Sidebar'
 import { WindowControls } from '@/components/WindowControls'
@@ -159,7 +159,7 @@ export function App() {
               <PanelLeft size={16} />
             </Button>
           </Tooltip>
-          <AccountPopover onNavigate={handleSelectNav} />
+          <SponsorButton />
         </div>
 
         <div data-tauri-drag-region className="h-full flex-1" />
@@ -176,7 +176,6 @@ export function App() {
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </Button>
           </Tooltip>
-          <NotificationsPopover />
           <About />
           <WindowControls />
         </div>
@@ -206,7 +205,7 @@ export function App() {
             {failed && <p role="alert" className="mb-4 text-sm">We couldn’t save your changes. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
             {unfinished && <p role="alert" className="mb-4 text-sm">Your meeting ended, but we couldn’t move it to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
             {restoreError && <p role="alert" className="mb-4 text-sm">Restart Sidenote to restore your window settings.</p>}
-            <ModelSetupBanner details={activeTab === 'preferences'} />
+            <ModelSetupBanner />
             {activeTab === 'preferences' ? <Preferences /> : activeTab === 'home' ? (
               <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />
             ) : activeTab === 'meetings' ? (

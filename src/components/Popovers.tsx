@@ -1,7 +1,6 @@
-import { isTauri } from '@tauri-apps/api/core'
-import { Bell, CircleUserRound, EyeOff, ListFilter, MoreHorizontal, ShieldCheck, User } from 'lucide-react'
+import { invoke, isTauri } from '@tauri-apps/api/core'
+import { Bell, Heart, RefreshCw, ArrowUpRight, PackageCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
 import { Tooltip } from './ui/tooltip'
 
@@ -30,119 +29,84 @@ function usePopover(initial = false) {
   return { open, setOpen, containerRef }
 }
 
-export function AccountPopover({
-  onNavigate,
-}: {
-  onNavigate: (tab: 'privacy') => void
-}) {
-  const { open, setOpen, containerRef } = usePopover()
-
+export function SponsorButton() {
+  const [failed, setFailed] = useState(false)
+  const url = 'https://github.com/sponsors/hemanshulabs'
   return (
-    <div ref={containerRef} className="relative">
-      <Tooltip label="Workspace profile" side="bottom" disabled={open}>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Workspace profile"
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          <CircleUserRound size={17} />
-        </Button>
-      </Tooltip>
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Workspace profile"
-          className="popover-surface fixed left-3 top-12 z-50 w-[min(92vw,310px)] overflow-hidden rounded-2xl md:absolute md:left-0 md:top-10"
-        >
-          <div className="flex items-center gap-3 p-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-              <User size={18} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">My workspace</p>
-              <p className="truncate text-xs text-muted-foreground">No sign-in required</p>
-            </div>
-            <span className="rounded-md border bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              Local
-            </span>
-          </div>
-
-          <div className="border-t px-4 py-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium">Meeting details</p>
-                <p className="text-[11px] text-muted-foreground">{isTauri() ? 'Saved on this device' : 'Cleared on reload'}</p>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-[11px] font-medium">
-                <EyeOff size={12} /> Private
-              </span>
-            </div>
-          </div>
-
-          <div className="border-t p-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                onNavigate('privacy')
-                setOpen(false)
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-            >
-              <ShieldCheck size={14} className="text-muted-foreground" />
-              Privacy &amp; safety
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="relative">
+      <a href={url} target="_blank" rel="noopener noreferrer"
+        className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-primary"
+        onClick={event => {
+          if (!isTauri()) return
+          event.preventDefault()
+          setFailed(false)
+          void invoke('open_sponsor').catch(() => setFailed(true))
+        }}
+        onBlur={() => setFailed(false)}>
+        <Heart aria-hidden="true" size={15} className="text-rose-500" />
+        Sponsor
+      </a>
+      {failed && <p role="alert" className="popover-surface absolute left-0 top-9 z-50 w-72 select-text rounded-lg p-3 text-xs">Open {url} in your browser.</p>}
     </div>
   )
 }
 
-export function NotificationsPopover() {
+export function NotificationsPopover({ release, runtime, phase, refresh, review }: {
+  release?: { latest: string; available: boolean; published?: string }
+  runtime: string
+  phase: string
+  refresh: () => void
+  review: () => void
+}) {
   const { open, setOpen, containerRef } = usePopover()
-
+  const [linkError, setLinkError] = useState(false)
+  const checking = phase === 'checking'
+  const date = release?.published ? new Date(release.published) : null
+  const available = release?.available
   return (
     <div ref={containerRef} className="relative">
       <Tooltip label="Notifications" side="bottom" disabled={open}>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Notifications"
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          onClick={() => setOpen((prev) => !prev)}
-        >
+        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications"
+          aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(prev => !prev)}>
           <Bell size={16} />
+          {available && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-background" />}
         </Button>
       </Tooltip>
       {open && (
-        <div
-          role="dialog"
-          aria-label="Notifications"
-          className={cn(
-            'popover-surface fixed right-3 top-12 z-50 w-[min(92vw,340px)] rounded-2xl p-5 md:absolute md:right-0 md:top-10',
-          )}
-        >
-          <div className="flex items-center justify-between">
+        <div role="dialog" aria-label="Notifications"
+          className="popover-surface fixed right-3 top-12 z-50 w-[min(92vw,350px)] rounded-2xl md:absolute md:right-0 md:top-10">
+          <div className="flex items-center justify-between border-b px-4 py-2.5">
             <h2 className="text-sm font-semibold">Notifications</h2>
-            <div className="flex items-center gap-1 text-muted-foreground">
-              <span className="rounded p-1"><ListFilter size={14} /></span>
-              <span className="rounded p-1"><MoreHorizontal size={14} /></span>
-            </div>
+            {isTauri() && <Button variant="ghost" size="icon" aria-label="Refresh notifications" disabled={checking} onClick={refresh}>
+              <RefreshCw className={checking ? 'motion-safe:animate-spin' : ''} />
+            </Button>}
           </div>
-
-          <div className="my-8 flex flex-col items-center text-center">
-            <div className="mb-3 flex size-12 items-center justify-center rounded-full border bg-card text-muted-foreground">
-              <Bell size={18} />
+          {release && <div className="flex items-start gap-3 p-4">
+            <img src="/sidenote.svg" width={36} height={36} alt="" />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">Sidenote v{release.latest}</h3>
+                {date && Number.isFinite(date.getTime()) && <time dateTime={release.published} className="text-xs text-muted-foreground">
+                  {date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                </time>}
+              </div>
+              <p className="text-xs leading-5 text-muted-foreground">{available ? 'Update available' : 'Latest release'} &middot; {runtime}</p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {available && <Button size="sm" onClick={() => { setOpen(false); review() }}>Review update</Button>}
+                <button className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    setLinkError(false)
+                    void invoke('open_release', { version: release.latest }).catch(() => setLinkError(true))
+                  }}>Release notes <ArrowUpRight size={13} /></button>
+              </div>
+              {linkError && <p role="alert" className="text-xs">Could not open release notes.</p>}
             </div>
-            <p className="text-sm font-semibold">No new notifications</p>
-            <p className="mt-1 max-w-[220px] text-xs leading-5 text-muted-foreground">
-              You’re all caught up.
-            </p>
-          </div>
+          </div>}
+          {!release && phase !== 'failed' && <div className="flex flex-col items-center gap-2 px-4 py-8 text-sm text-muted-foreground">
+            <PackageCheck size={22} />
+            <p role="status">{isTauri() ? 'Checking for updates...' : 'No new notifications'}</p>
+          </div>}
+          {phase === 'failed' && <p role="status" className="px-4 pb-4 pt-3 text-xs text-muted-foreground">Could not refresh updates. Try again later.</p>}
         </div>
       )}
     </div>

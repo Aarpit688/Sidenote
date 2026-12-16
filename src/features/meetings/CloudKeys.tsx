@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -8,7 +9,7 @@ export function CloudKeys() {
   const { slots, error, setError, refresh } = useSlots()
   const [busy, setBusy] = useState(false)
   const [remove, setRemove] = useState<number>()
-  if (!isTauri()) return null
+
 
   async function change(args: {slot: number} | {key: string}) {
     setBusy(true)
@@ -23,10 +24,25 @@ export function CloudKeys() {
   }
 
   return (
-    <section className="space-y-3 border-t pt-5 text-sm">
-      <h3 className="font-semibold">Answer models</h3>
-      <p className="text-muted-foreground">Local by default. Add a Groq key to use GPT-OSS 20B with permission for individual meetings. Your Groq plan determines limits and charges.</p>
-      <p className="text-xs leading-5 text-muted-foreground">Keys stay in Windows Credential Manager. Use one key per independently authorized organization. Keys in the same organization share limits.</p>
+    <section className="space-y-4 rounded-2xl border bg-card p-5 text-sm">
+      <div className="space-y-1 border-b pb-4">
+        <h3 className="font-semibold">Local AI</h3>
+        <p className="text-muted-foreground">Qwen 2.5 0.5B runs on your device. No API key required.</p>
+      </div>
+      <h3 className="font-semibold">Cloud AI &middot; Groq</h3>
+      <p className="text-muted-foreground">Add a Groq key to use GPT-OSS 20B with permission for individual meetings. Your Groq plan determines limits and charges.</p>
+      <p className="text-xs leading-5 text-muted-foreground">Cloud AI tries saved keys in order when a key is rate limited or rejected, then falls back to this device. Keys stay in Windows Credential Manager. Use one key per independently authorized organization. Keys in the same organization share limits.</p>
+      <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer"
+        className="group inline-flex max-w-full flex-col gap-1 rounded-md focus-visible:outline-primary"
+        onClick={event => {
+          if (!isTauri()) return
+          event.preventDefault()
+          void invoke('open_groq_keys').catch(() => setError('Open console.groq.com/keys in your browser.'))
+        }}>
+        <span className="inline-flex items-center gap-1 font-medium">Create a Groq API key <ArrowUpRight aria-hidden="true" size={15} /></span>
+        <span className="break-all text-xs text-muted-foreground underline underline-offset-4 group-hover:text-foreground">https://console.groq.com/keys</span>
+      </a>
+      {isTauri() && <>
       {slots.map(slot => (
         <div className="flex items-center justify-between gap-2" key={slot}>
           <span>{remove === slot ? 'Remove this key from this device?' : 'Groq key ' + slot}</span>
@@ -50,6 +66,7 @@ export function CloudKeys() {
         <Button disabled={busy}>Add key</Button>
       </form>}
       {error && <p role="alert">{error}</p>}
+      </>}
     </section>
   )
 }

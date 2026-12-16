@@ -55,6 +55,7 @@ test('desktop migrates overlay preferences and restores agent, checklist and mee
   await expect(button('Switch to dark theme')).toBeVisible()
   await expect(page.getByText('1/3')).toBeVisible()
   await page.getByRole('button', { name: /Analyst.*Ready/ }).click()
+  await page.getByText('Meeting brief', { exact: false }).first().click()
   await page.getByLabel('Search this resume').fill('onboarding')
   await expect(page.getByText('Led onboarding.')).toBeVisible()
   await button('Delete').click()

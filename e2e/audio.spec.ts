@@ -80,8 +80,10 @@ test('simulated desktop capture requires consent, shows levels and stops on over
     'Required experience': 'Two years', 'Resume': 'Built SQL reports.',
   })) await page.getByLabel(label, { exact: true }).fill(value)
   await button('Save meeting').click()
-  const ai = page.getByRole('checkbox', { name: /Use local AI/ })
-  await expect(ai).toBeChecked()
+  await expect(button('Local AI')).toHaveAttribute('aria-pressed', 'false')
+  await expect(button('Cloud AI')).toHaveAttribute('aria-pressed', 'false')
+  await expect(button('Activate')).toBeDisabled()
+  await button('Local AI').click()
   await button('Activate').click()
   await expect(page.getByText('I build reports', { exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-shadow', 'false')
