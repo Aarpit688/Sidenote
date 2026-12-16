@@ -1,13 +1,12 @@
 import { Button } from '@/components/ui/button'
 import { retrySetup, useModelSetup } from './modelSetup'
 
-export function ModelSetupBanner({ details = false }: { details?: boolean }) {
+export function ModelSetupBanner() {
   const { status, starting, error } = useModelSetup()
   if (!status && !error) return null
-  const ready = status?.speech && status.answers
-  if (ready && !details) return null
+  if (status?.speech && status.answers) return null
   const pending = starting || status?.running
-  const title = ready ? 'Local models ready' : error ? 'Couldn’t check local models'
+  const title = error ? 'Couldn’t check local models'
     : pending ? 'Setting up local models' : 'Local setup incomplete'
 
   return (
@@ -17,13 +16,13 @@ export function ModelSetupBanner({ details = false }: { details?: boolean }) {
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
           {status && <>English transcription {status.speech ? 'ready' : 'pending'} · Local answers {status.answers ? 'ready' : 'pending'}</>}
         </p>
-        {pending && !ready && <p className="mt-1 text-xs text-muted-foreground">
+        {pending && <p className="mt-1 text-xs text-muted-foreground">
           You can prepare meetings while setup continues in the background.
           {status?.running && status.progress !== null && ' Current package ' + status.progress + '%'}
         </p>}
-        {!pending && !ready && <p className="mt-1 text-xs text-muted-foreground">Check your internet connection and free disk space, then retry.</p>}
+        {!pending && <p className="mt-1 text-xs text-muted-foreground">Check your internet connection and free disk space, then retry.</p>}
       </div>
-      {!ready && !pending && <Button size="sm" variant="secondary" onClick={() => void retrySetup()}>Retry setup</Button>}
+      {!pending && <Button size="sm" variant="secondary" onClick={() => void retrySetup()}>Retry setup</Button>}
     </section>
   )
 }

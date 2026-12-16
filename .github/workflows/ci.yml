@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   windows:
+    env:
+      SIDENOTE_UPDATER_PUBLIC_KEY: ${{ vars.SIDENOTE_UPDATER_PUBLIC_KEY }}
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -40,6 +42,11 @@ jobs:
             if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag must match app version' }
             git merge-base --is-ancestor HEAD origin/main
             if ($LASTEXITCODE) { throw 'Release must be on main' }
+            if ($version -notmatch '-') {
+              if (!$env:SIDENOTE_UPDATER_PUBLIC_KEY) { throw 'Configure the updater public key before releasing' }
+              $newer = git tag --list | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' -and [version]$_.Substring(1) -gt [version]$version }
+              if ($newer) { throw 'A newer stable tag already exists' }
+            }
           }
       - run: npm ci
       - name: Verify local English recognition with synthetic speech
@@ -111,15 +118,49 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
           name: windows-production
+          path: release
+      - name: Sign the tested installer for in-app updates
+        working-directory: release
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          sha256sum --check *.sha256
+          ../node_modules/.bin/tauri signer sign --app-version "${GITHUB_REF_NAME#v}" *.exe >/dev/null 2>&1
+      - name: Create Windows update manifest
+        working-directory: release
+        env:
+          SIDENOTE_UPDATER_PUBLIC_KEY: ${{ vars.SIDENOTE_UPDATER_PUBLIC_KEY }}
+        run: node ../scripts/update-manifest.mjs
       - name: Publish tested Windows installer
+        working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check *.sha256
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          **What's new**
+
+          - Choose Local AI or Cloud AI each time you activate a meeting. Expand the meeting brief to review your resume and role.
+          - Manage Groq keys in Preferences under Models & API keys. Sidenote automatically tries other saved keys when a key is rejected or rate limited.
+          - Find release notifications and signed in-app updates in the desktop app. Installation requires your confirmation.
+
+          **Upgrading from 0.3.0**
+
+          Download and run the Windows setup file once to enable future in-app updates.
+
           Sidenote for Windows x64 prepares interview sessions from a resume and job details. It transcribes selected application audio in English and suggests answers in a customizable overlay.
 
           **Installation**
@@ -128,8 +169,8 @@ jobs:
 
           **Before a session**
 
-          Use only when everyone agrees to transcription and the interviewer permits AI assistance. Local processing is the default. Optional Groq processing sends questions and relevant resume excerpts with per-meeting permission. Review suggestions for accuracy.
+          Use only when everyone agrees to transcription and the interviewer permits AI assistance. Choose Local AI or Cloud AI for each meeting. Optional Groq processing sends questions and relevant resume excerpts with per-meeting permission. Review suggestions for accuracy.
 
           Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred.
           NOTES
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sidenote $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" *.exe *.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sidenote $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" *.exe *.sha256 *.sig latest.json

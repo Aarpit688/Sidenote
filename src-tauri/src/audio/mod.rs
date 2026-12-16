@@ -196,6 +196,11 @@ impl Engine {
 pub struct Audio(Mutex<Engine>);
 
 impl Audio {
+    pub fn idle(&self) -> bool {
+        self.0
+            .lock()
+            .is_ok_and(|e| e.worker.is_none() && e.paused.is_none())
+    }
     pub fn stop(&self) {
         if let Ok(mut engine) = self.0.lock() {
             engine.stop();

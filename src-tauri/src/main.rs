@@ -12,6 +12,8 @@ mod runtime;
 #[cfg(windows)]
 mod storage;
 #[cfg(windows)]
+mod updates;
+#[cfg(windows)]
 mod vault;
 
 fn main() {
@@ -33,6 +35,7 @@ fn main() {
                 }
                 Ok(())
             })
+            .plugin(tauri_plugin_updater::Builder::new().build())
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             .manage(audio::Audio::default())
             .manage(answers::Answers::default())
@@ -49,6 +52,11 @@ fn main() {
             })
             .invoke_handler(tauri::generate_handler![
                 runtime::runtime_info,
+                updates::check_update,
+                updates::install_update,
+                updates::open_groq_keys,
+                updates::open_sponsor,
+                updates::open_release,
                 models::model_status,
                 models::setup_models,
                 audio::audio_sources,
