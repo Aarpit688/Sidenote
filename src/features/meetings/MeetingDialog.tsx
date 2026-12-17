@@ -17,6 +17,7 @@ export function MeetingDialog({ initial, close, activate, edit }: {
 }) {
   const [meeting, setMeeting] = useState(initial)
   const [editing, setEditing] = useState(!initial || !!edit)
+  const [briefOpen, setBriefOpen] = useState(false)
   const [deleteError, setDeleteError] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const available = useModelSetup(state => !!state.status?.answers)
@@ -28,6 +29,8 @@ export function MeetingDialog({ initial, close, activate, edit }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const remove = useMeetings(state => state.remove)
+  const matchedSkills = meeting ? meeting.agent.skills.filter(skill => skill.mentioned).length : 0
+  const totalSkills = meeting ? meeting.agent.skills.length : 0
 
   async function start(selected: Meeting) {
     if (blocked) return
@@ -44,55 +47,78 @@ export function MeetingDialog({ initial, close, activate, edit }: {
   return (
     <Dialog.Root open onOpenChange={open => { if (!open && !busy) close() }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
-        <Dialog.Content className="popover-surface fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[min(92vw,620px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl"
-          style={{ maxWidth: editing ? 620 : 512 }}
+        <Dialog.Overlay className="modal-backdrop fixed inset-0 z-50 bg-black/40" />
+        <Dialog.Content className="modal-surface fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[min(92vw,580px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[12px] motion-safe:transition-[max-width] motion-safe:duration-150 motion-safe:ease-out"
+          style={{ maxWidth: editing ? 580 : 480 }}
           onPointerDownOutside={event => { if (editing || busy) event.preventDefault() }}>
           {editing || !meeting ? (
             <BriefForm meeting={meeting ?? undefined} onCancel={() => meeting ? setEditing(false) : close()}
               onPrepared={prepared => { setMeeting(prepared); setEditing(false); setError(false) }} />
           ) : (
             <>
-              <div className="min-h-0 overflow-y-auto px-6 pb-5 pt-6">
-                <header className="pr-9">
-                  <Dialog.Title className="break-words text-[22px] font-semibold leading-7 tracking-tight">{meeting.brief.role}</Dialog.Title>
-                  <Dialog.Description className="mt-1 break-words text-sm text-muted-foreground">
+              <div className="min-h-0 overflow-y-auto px-5 pb-4 pt-5">
+                <header className="pr-8">
+                  <Dialog.Title className="break-words text-[18px] font-medium leading-6 tracking-[-0.02em] text-foreground">{meeting.brief.role}</Dialog.Title>
+                  <Dialog.Description className="mt-1 break-words text-[12px] text-muted-foreground">
                     {meeting.brief.company || 'Interview session'}
                   </Dialog.Description>
                 </header>
 
-                <details className="group my-5 border-y">
-                  <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3 text-[13px] font-medium hover:text-primary">
-                    <FileText size={16} className="text-muted-foreground" />
-                    Meeting brief
-                    <span className="ml-auto text-xs font-normal text-muted-foreground">Job &amp; resume</span>
-                    <ChevronDown size={15} className="text-muted-foreground transition-transform group-open:rotate-180" />
-                  </summary>
-                  <div className="pb-4"><Context meeting={meeting} /></div>
-                </details>
+                <div className="my-4 overflow-hidden rounded-[8px] border border-[var(--border-strong)] bg-workspace">
+                  <button
+                    type="button"
+                    aria-expanded={briefOpen}
+                    onClick={() => setBriefOpen(prev => !prev)}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-[var(--bg-hover)]"
+                  >
+                    <FileText size={14} className="shrink-0 text-muted-foreground" />
+                    <span>Meeting brief</span>
+                    {totalSkills > 0 && (
+                      <span className="ml-auto rounded-[4px] border border-[var(--border-popover)] px-1.5 py-[1px] text-[10.5px] font-medium tabular-nums text-muted-foreground">
+                        {matchedSkills}/{totalSkills} skills
+                      </span>
+                    )}
+                    <ChevronDown
+                      size={13}
+                      className={`shrink-0 text-muted-foreground transition-transform duration-180 ease-[var(--ease-out)] motion-reduce:transition-none ${totalSkills > 0 ? '' : 'ml-auto'} ${briefOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  <div
+                    aria-hidden={!briefOpen}
+                    className={`grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none ${
+                      briefOpen ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <div className="border-t border-[var(--border-subtle)] p-3.5">
+                        <Context meeting={meeting} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
                 <div role="group" aria-labelledby="model-label">
-                  <h3 id="model-label" className="mb-3 text-sm font-semibold">Choose an AI model</h3>
-                  <div className="grid grid-cols-2 gap-3">
+                  <h3 id="model-label" className="mb-2.5 text-[12px] font-medium text-foreground">Choose an AI model</h3>
+                  <div className="grid grid-cols-2 gap-2.5">
                     {([
                       { id: 'local', label: 'Local AI', Icon: Laptop, detail: 'On this device' },
                       { id: 'cloud', label: 'Cloud AI', Icon: Cloud, detail: 'Powered by Groq' },
                     ] as const).map(({ id, label, Icon, detail }) => (
                       <button key={id} type="button" disabled={busy || confirmDelete} aria-label={label}
                         aria-pressed={provider === id} onClick={() => setProvider(id)}
-                        className="group flex min-w-0 flex-col items-start rounded-xl border border-[var(--border-strong)] bg-card p-3.5 text-left transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary/5">
-                        <span className="mb-3 flex w-full items-center justify-between">
-                          <Icon size={19} className="group-aria-pressed:text-primary" />
-                          <span className="grid size-4 place-items-center rounded-full border border-[var(--border-strong)] group-aria-pressed:border-primary group-aria-pressed:bg-primary">
-                            {provider === id && <Check size={12} strokeWidth={3} className="text-primary-foreground" />}
+                        className="group flex min-w-0 flex-col items-start rounded-[8px] border border-[var(--border-strong)] bg-workspace/40 p-3 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-[var(--accent-toggle)] aria-pressed:border-[var(--accent-toggle)] aria-pressed:bg-[var(--accent-toggle)]/10">
+                        <span className="mb-2.5 flex w-full items-center justify-between">
+                          <Icon size={16} className="text-muted-foreground group-aria-pressed:text-[var(--accent-toggle)]" />
+                          <span className="grid size-3.5 place-items-center rounded-full border border-muted-foreground/50 group-aria-pressed:border-[var(--accent-toggle)] group-aria-pressed:bg-[var(--accent-toggle)]">
+                            {provider === id && <Check size={10} strokeWidth={3} className="text-white" />}
                           </span>
                         </span>
-                        <span className="text-sm font-medium">{label}</span>
-                        <span className="mt-0.5 text-xs text-muted-foreground">{detail}</span>
+                        <span className="text-[12.5px] font-medium text-foreground">{label}</span>
+                        <span className="mt-0.5 text-[11px] text-muted-foreground">{detail}</span>
                       </button>
                     ))}
                   </div>
-                  {provider && <p id="answer-permission" role="status" className="mt-3 text-xs leading-5 text-muted-foreground">
+                  {provider && <p id="answer-permission" role="status" className="mt-2.5 text-[11.5px] leading-[1.45] text-muted-foreground">
                     {cloud ? keyError || (blocked
                       ? 'Set up Groq in Preferences under Models & API keys.'
                       : 'Allow Sidenote to send questions and matching resume excerpts to Groq for this meeting? Audio stays on this device. Charges may apply.')
@@ -100,16 +126,16 @@ export function MeetingDialog({ initial, close, activate, edit }: {
                   </p>}
                 </div>
 
-                <div className="mt-5 space-y-2 text-xs leading-4 text-muted-foreground">
-                  <p className="flex items-start gap-2"><AudioLines size={15} className={live ? 'text-[var(--ready)]' : 'shrink-0'} />
+                <div className="mt-4 space-y-1.5 text-[11.5px] leading-4 text-muted-foreground">
+                  <p className="flex items-start gap-2"><AudioLines size={13} className={live ? 'mt-0.5 text-[var(--ready)]' : 'mt-0.5 shrink-0'} />
                     {live ? 'Audio capture is active.' : 'For live questions, start capture in Audio sources first.'}
                   </p>
-                  <p className="flex items-start gap-2"><ShieldCheck size={15} className="shrink-0" />
+                  <p className="flex items-start gap-2"><ShieldCheck size={13} className="mt-0.5 shrink-0" />
                     Get permission before use. Screen sharing may reveal the overlay.
                   </p>
                 </div>
               </div>
-              <div className="shrink-0 border-t px-6 py-4">
+              <div className="shrink-0 border-t border-[var(--border-card)] px-5 py-3">
                 {confirmDelete ? (
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <span className="mr-auto text-sm">Permanently delete this meeting and its saved resume?</span>
@@ -132,7 +158,7 @@ export function MeetingDialog({ initial, close, activate, edit }: {
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="icon" aria-label="Delete" disabled={busy} onClick={() => setConfirmDelete(true)}><Trash2 /></Button>
                       <Button variant="secondary" disabled={busy} onClick={() => { setProvider(null); setEditing(true) }}><Pencil /> Edit</Button>
-                      <Button className="ml-auto" aria-describedby={cloud ? "answer-permission" : undefined} disabled={busy || blocked} onClick={() => void start(meeting)}>
+                      <Button className="ml-auto h-8 px-3" aria-describedby={cloud ? "answer-permission" : undefined} disabled={busy || blocked} onClick={() => void start(meeting)}>
                         <PictureInPicture2 /> {busy ? 'Opening…' : cloud && !blocked ? 'Allow & activate' : 'Activate'}
                       </Button>
                     </div>

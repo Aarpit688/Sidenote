@@ -1,9 +1,13 @@
 import { preferences, updatePreferences, useStorage } from '@/lib/storage'
+import { APP_VERSION, getRuntimeInfo } from '@/lib/runtime'
 import { isTauri } from '@tauri-apps/api/core'
-import { Moon, PanelLeft, Sun } from 'lucide-react'
+import { CalendarDays, FileText, Headphones, Menu, Moon, Plus, Settings2, ShieldCheck, SlidersHorizontal, Sun, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { About } from '@/components/About'
+import { NewTabView } from '@/components/NewTabView'
 import { SponsorButton } from '@/components/Popovers'
+import { ReleaseCarouselModal } from '@/components/ReleaseCarouselModal'
+import { WHATS_NEW_SEEN_KEY } from '@/lib/whatsNew'
 import { SecondaryView } from '@/components/SecondaryViews'
 import { Sidebar, type ChecklistState, type NavTab } from '@/components/Sidebar'
 import { WindowControls } from '@/components/WindowControls'
@@ -27,6 +31,9 @@ export function App() {
     preferences?.sidebarOpen ?? window.innerWidth >= 900,
   )
   const [recent, setRecent] = useState<Meeting | null>(null)
+  const [quickNew, setQuickNew] = useState(false)
+  const [newTabOpen, setNewTabOpen] = useState(false)
+  const [navSeq, setNavSeq] = useState(0)
   const [activeTab, setActiveTab] = useState<NavTab>('home')
   const [theme, setTheme] = useState<'dark' | 'light'>(preferences?.theme ?? 'dark')
   const [active, setActive] = useState<{ meeting: Meeting; restore: () => Promise<void> } | null>(null)
@@ -36,7 +43,38 @@ export function App() {
   const [audioTested, setAudioTested] = useState(preferences?.audioTested ?? false)
   const [shareVerified, setShareVerified] = useState(preferences?.shareVerified ?? false)
   const [unfinished, setUnfinished] = useState<string | null>(null)
+  const [appVersion, setAppVersion] = useState(APP_VERSION)
+  const [highlights, setHighlights] = useState<{ open: boolean; slide: number }>({ open: false, slide: 0 })
   const failed = useStorage(state => state.failed)
+
+  useEffect(() => {
+    if (!isTauri()) return
+    let active = true
+    void getRuntimeInfo().then(info => {
+      if (!active || !info?.version) return
+      setAppVersion(info.version)
+      if (!/^\d+\.\d+\.\d+$/.test(info.version)) return
+      try {
+        if (localStorage.getItem(WHATS_NEW_SEEN_KEY) !== info.version) {
+          setHighlights({ open: true, slide: 0 })
+        }
+      } catch {
+        // Storage may be unavailable; skip auto-opening.
+      }
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
+
+  function closeHighlights() {
+    setHighlights(prev => ({ ...prev, open: false }))
+    try {
+      if (/^\d+\.\d+\.\d+$/.test(appVersion)) {
+        localStorage.setItem(WHATS_NEW_SEEN_KEY, appVersion)
+      }
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }
 
   useEffect(() => {
     updatePreferences({ theme, sidebarOpen, privacyReviewed, audioTested, shareVerified })
@@ -108,6 +146,8 @@ export function App() {
   async function activate(meeting: Meeting) {
     setRestoreError(false)
     const restore = await enterOverlay()
+    setNewTabOpen(false)
+    setActiveTab('home')
     setActive({ meeting, restore })
   }
 
@@ -131,12 +171,23 @@ export function App() {
   }
 
   const handleSelectNav = (tab: NavTab) => {
+    setNewTabOpen(false)
     setActiveTab(tab)
+    setNavSeq(n => n + 1)
     if (tab === 'privacy') setPrivacyReviewed(true)
     if (typeof window !== 'undefined' && window.innerWidth < 760) {
       setSidebarOpen(false)
     }
   }
+
+  const tabMeta: Record<NavTab, { label: string; Icon: typeof CalendarDays }> = {
+    home: { label: 'Meetings', Icon: CalendarDays },
+    meetings: { label: 'Audio sources', Icon: Headphones },
+    shortcuts: { label: 'Shortcuts', Icon: SlidersHorizontal },
+    privacy: { label: 'Privacy & safety', Icon: ShieldCheck },
+    preferences: { label: 'Preferences', Icon: Settings2 },
+  }
+  const ActiveTabIcon = tabMeta[activeTab].Icon
 
   return (
     <div
@@ -146,26 +197,74 @@ export function App() {
           : 'flex h-dvh flex-col overflow-hidden bg-background text-foreground'
       }
     >
-      <header data-tauri-drag-region className="flex h-11 shrink-0 items-center justify-between px-3 select-none">
-        <div className="flex items-center gap-1">
+      <header data-tauri-drag-region className="relative flex h-10 shrink-0 items-center justify-between border-b border-[var(--border-strong)] bg-background pl-2.5 pr-0 select-none">
+        <div className="flex items-center gap-2">
           <Tooltip label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'} shortcut="Ctrl+B" side="bottom">
             <Button
               variant="ghost"
               size="icon"
               aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
               aria-expanded={sidebarOpen}
-              onClick={() => setSidebarOpen((prev) => !prev)}
+              onClick={() => {
+                if (newTabOpen) setNewTabOpen(false)
+                setSidebarOpen((prev) => !prev)
+              }}
             >
-              <PanelLeft size={16} />
+              <Menu size={14} />
             </Button>
           </Tooltip>
-          <SponsorButton />
+          {newTabOpen ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setNewTabOpen(false)}
+                className="tab-btn-inactive flex h-[28px] items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] font-medium transition-colors hover:text-foreground"
+              >
+                <ActiveTabIcon size={13} />
+                <span>{tabMeta[activeTab].label}</span>
+              </button>
+              <span aria-hidden="true" className="h-4 w-px bg-[var(--border-strong)]" />
+              <div className="surface-btn flex h-[28px] items-center gap-1.5 rounded-[7px] pl-2.5 pr-1.5 text-[12px] font-medium text-foreground">
+                <FileText size={13} className="text-muted-foreground" />
+                <span>New tab</span>
+                <button
+                  type="button"
+                  aria-label="Close new tab"
+                  onClick={() => setNewTabOpen(false)}
+                  className="ml-0.5 grid size-5 place-items-center rounded-[4px] text-muted-foreground transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="surface-btn flex h-[28px] items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] font-medium text-foreground">
+                <ActiveTabIcon size={13} className="text-muted-foreground" />
+                <span>{tabMeta[activeTab].label}</span>
+              </div>
+              <Tooltip label="New tab" side="bottom">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Add meeting"
+                  onClick={() => {
+                    setNewTabOpen(true)
+                    setNavSeq(n => n + 1)
+                  }}
+                >
+                  <Plus size={14} />
+                </Button>
+              </Tooltip>
+            </>
+          )}
         </div>
 
         <div data-tauri-drag-region className="h-full flex-1" />
 
-        <CaptureControls />
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 pr-2">
+          <CaptureControls />
+          <SponsorButton />
           <Tooltip label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} side="bottom">
             <Button
               variant="ghost"
@@ -173,57 +272,101 @@ export function App() {
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
             >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </Button>
           </Tooltip>
           <About />
-          <WindowControls />
         </div>
+        <WindowControls />
+        {navSeq > 0 && <span key={navSeq} aria-hidden="true" className="top-progress" />}
       </header>
 
-      <div className="flex min-h-0 flex-1 gap-2 px-2 pb-2 md:px-3 md:pb-3">
-        <Sidebar
-          open={sidebarOpen}
-          activeTab={activeTab}
-          checklist={checklist}
-          onSelect={handleSelectNav}
-          onRecent={meeting => {
-            handleSelectNav('home')
-            useMeetings.getState().selectTab(meeting.ended ? 'past' : 'today')
-            setRecent(meeting)
-          }}
-          onCloseMobile={() => setSidebarOpen(false)}
-        />
+      <div className="flex min-h-0 flex-1">
+        {newTabOpen ? (
+          <NewTabView
+            modalOpen={Boolean(recent || quickNew)}
+            onNewMeeting={() => {
+              setRecent(null)
+              setQuickNew(true)
+            }}
+            onBrowseAll={() => {
+              setNewTabOpen(false)
+              setActiveTab('home')
+              setNavSeq(n => n + 1)
+            }}
+            onOpenMeeting={meeting => {
+              setQuickNew(false)
+              setRecent(meeting)
+            }}
+          />
+        ) : (
+          <>
+            <Sidebar
+              open={sidebarOpen}
+              activeTab={activeTab}
+              checklist={checklist}
+              onSelect={handleSelectNav}
+              onRecent={meeting => {
+                handleSelectNav('home')
+                useMeetings.getState().selectTab(meeting.ended ? 'past' : 'today')
+                setRecent(meeting)
+              }}
+              onNewMeeting={() => setQuickNew(true)}
+              onOpenHighlights={slide => setHighlights({ open: true, slide })}
+              onCloseMobile={() => setSidebarOpen(false)}
+            />
 
-        {recent && <MeetingDialog initial={recent} close={() => setRecent(null)}
-          activate={async meeting => { await activate(meeting); setRecent(null) }} />}
-        <div className="workspace-scroll min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl border bg-workspace">
-          <main
-            key={activeTab}
-            className="view-enter mx-auto max-w-[1040px] px-5 py-7 sm:px-8 sm:py-8"
-          >
-            {failed && <p role="alert" className="mb-4 text-sm">We couldn’t save your changes. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
-            {unfinished && <p role="alert" className="mb-4 text-sm">Your meeting ended, but we couldn’t move it to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
-            {restoreError && <p role="alert" className="mb-4 text-sm">Restart Sidenote to restore your window settings.</p>}
-            <ModelSetupBanner />
-            {activeTab === 'preferences' ? <Preferences /> : activeTab === 'home' ? (
-              <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />
-            ) : activeTab === 'meetings' ? (
-              <AudioSources back={() => setActiveTab('home')} preflight={async () => {
-                setRestoreError(false)
-                const restore = await enterOverlay()
-                setShareVerified(true)
-                setTestWindow({ restore })
-              }} />
-            ) : (
-              <SecondaryView
-                tab={activeTab}
-                onReturnHome={() => setActiveTab('home')}
-              />
-            )}
-          </main>
-        </div>
+            <div className="workspace-scroll min-w-0 flex-1 overflow-y-auto overscroll-contain bg-workspace">
+              <main
+                key={activeTab}
+                className="view-enter mx-auto max-w-[1080px] px-7 py-8 sm:px-14 sm:py-10"
+              >
+                {failed && <p role="alert" className="mb-4 text-sm">We couldn’t save your changes. <button className="underline" onClick={() => updatePreferences({})}>Retry</button></p>}
+                {unfinished && <p role="alert" className="mb-4 text-sm">Your meeting ended, but we couldn’t move it to Past. <button className="underline" onClick={() => void finish(unfinished)}>Retry</button></p>}
+                {restoreError && <p role="alert" className="mb-4 text-sm">Restart Sidenote to restore your window settings.</p>}
+                <ModelSetupBanner />
+                {activeTab === 'preferences' ? <Preferences /> : activeTab === 'home' ? (
+                  <Home onAudioSources={() => handleSelectNav('meetings')} activate={activate} />
+                ) : activeTab === 'meetings' ? (
+                  <AudioSources back={() => setActiveTab('home')} preflight={async () => {
+                    setRestoreError(false)
+                    const restore = await enterOverlay()
+                    setShareVerified(true)
+                    setTestWindow({ restore })
+                  }} />
+                ) : (
+                  <SecondaryView
+                    tab={activeTab}
+                    onReturnHome={() => setActiveTab('home')}
+                  />
+                )}
+              </main>
+            </div>
+          </>
+        )}
+
+        {(recent || quickNew) && (
+          <MeetingDialog
+            key={quickNew ? 'new' : recent!.id}
+            initial={quickNew ? null : recent}
+            close={() => {
+              setRecent(null)
+              setQuickNew(false)
+            }}
+            activate={async meeting => {
+              await activate(meeting)
+              setRecent(null)
+              setQuickNew(false)
+            }}
+          />
+        )}
       </div>
+      <ReleaseCarouselModal
+        open={highlights.open}
+        version={appVersion}
+        initialIndex={highlights.slide}
+        onClose={closeHighlights}
+      />
     </div>
   )
 }

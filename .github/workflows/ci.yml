@@ -153,13 +153,16 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           **What's new**
 
-          - Choose Local AI or Cloud AI each time you activate a meeting. Expand the meeting brief to review your resume and role.
-          - Manage Groq keys in Preferences under Models & API keys. Sidenote automatically tries other saved keys when a key is rejected or rate limited.
-          - Find release notifications and signed in-app updates in the desktop app. Installation requires your confirmation.
+          - Redesigned desktop workspace with beveled controls, a sliding Grid/List toggle, list thumbnails, matte tooltips, smoother view transitions, and maximized startup on Windows.
+          - New tab quick launcher (`Ctrl+N` / `Ctrl+F`) to start a meeting, browse all meetings, or jump straight into search.
+          - Redesigned Meeting brief panel with a collapsible layout, matched skill pills, custom job description toggle, and searchable resume excerpts.
+          - Built-in feedback dialog with a category selector, privacy check, and delivery receipt states (`Bug` routes to GitHub Issues; `Idea` and `Other` route to Discussions through the feedback Worker).
+          - First-run and post-update release tour carousel with no fixed slide limit, live update checks inside What's new, and direct changelog links.
+          - Updated Sidenote website with multi-OS download tabs and live release checks.
 
-          **Upgrading from 0.3.0**
+          **Upgrading from 0.4.0**
 
-          Download and run the Windows setup file once to enable future in-app updates.
+          Existing v0.4.0 installs can update in-app from About or Notifications after confirmation, or download and run the Windows setup file below.
 
           Sidenote for Windows x64 prepares interview sessions from a resume and job details. It transcribes selected application audio in English and suggests answers in a customizable overlay.
 
@@ -171,6 +174,6 @@ jobs:
 
           Use only when everyone agrees to transcription and the interviewer permits AI assistance. Choose Local AI or Cloud AI for each meeting. Optional Groq processing sends questions and relevant resume excerpts with per-meeting permission. Review suggestions for accuracy.
 
-          Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred.
+          Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred. macOS and Linux installers are not yet attached to GitHub releases; see the platform builds workflow for CI status.
           NOTES
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sidenote $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" *.exe *.sha256 *.sig latest.json

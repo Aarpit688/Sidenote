@@ -1,0 +1,8 @@
+{
+  "name": "sidenote-feedback",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "kv_namespaces": [
+    { "binding": "FEEDBACK", "id": "f49e4a13420548c3a7873f1b62c00623" }
+  ]
+}

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('automatic check, deliberate installation, recovery and Groq setup link', async ({ page }) => {
   await page.addInitScript(() => {
+    localStorage.setItem('sidenote.whatsNewSeen', '0.4.0')
     Object.assign(window, {
       isTauri: true,
       __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },

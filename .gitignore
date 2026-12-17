@@ -41,6 +41,7 @@ crash-reports/
 assets/refrence-image
 
 # Local build output and editor state
+.wrangler/
 .vs/
 **/bin/
 **/obj/

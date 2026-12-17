@@ -5,6 +5,8 @@ mod answers;
 #[cfg(windows)]
 mod audio;
 #[cfg(windows)]
+mod feedback;
+#[cfg(windows)]
 mod groq;
 #[cfg(windows)]
 mod models;
@@ -52,6 +54,7 @@ fn main() {
             })
             .invoke_handler(tauri::generate_handler![
                 runtime::runtime_info,
+                feedback::feedback_send,
                 updates::check_update,
                 updates::install_update,
                 updates::open_groq_keys,

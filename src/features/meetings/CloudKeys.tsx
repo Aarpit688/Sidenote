@@ -10,8 +10,7 @@ export function CloudKeys() {
   const [busy, setBusy] = useState(false)
   const [remove, setRemove] = useState<number>()
 
-
-  async function change(args: {slot: number} | {key: string}) {
+  async function change(args: { slot: number } | { key: string }) {
     setBusy(true)
     setError('')
     try {
@@ -24,49 +23,93 @@ export function CloudKeys() {
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-5 text-sm">
-      <div className="space-y-1 border-b pb-4">
-        <h3 className="font-semibold">Local AI</h3>
-        <p className="text-muted-foreground">Qwen 2.5 0.5B runs on your device. No API key required.</p>
-      </div>
-      <h3 className="font-semibold">Cloud AI &middot; Groq</h3>
-      <p className="text-muted-foreground">Add a Groq key to use GPT-OSS 20B with permission for individual meetings. Your Groq plan determines limits and charges.</p>
-      <p className="text-xs leading-5 text-muted-foreground">Cloud AI tries saved keys in order when a key is rate limited or rejected, then falls back to this device. Keys stay in Windows Credential Manager. Use one key per independently authorized organization. Keys in the same organization share limits.</p>
-      <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer"
-        className="group inline-flex max-w-full flex-col gap-1 rounded-md focus-visible:outline-primary"
-        onClick={event => {
-          if (!isTauri()) return
-          event.preventDefault()
-          void invoke('open_groq_keys').catch(() => setError('Open console.groq.com/keys in your browser.'))
-        }}>
-        <span className="inline-flex items-center gap-1 font-medium">Create a Groq API key <ArrowUpRight aria-hidden="true" size={15} /></span>
-        <span className="break-all text-xs text-muted-foreground underline underline-offset-4 group-hover:text-foreground">https://console.groq.com/keys</span>
-      </a>
-      {isTauri() && <>
-      {slots.map(slot => (
-        <div className="flex items-center justify-between gap-2" key={slot}>
-          <span>{remove === slot ? 'Remove this key from this device?' : 'Groq key ' + slot}</span>
-          <div>
-            {remove === slot && <Button size="sm" variant="ghost" onClick={() => setRemove(undefined)}>Cancel</Button>}
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => remove === slot ? void change({slot}) : setRemove(slot)}>
-              {remove === slot ? 'Confirm removal' : 'Remove'}
-            </Button>
-          </div>
+    <section className="divide-y divide-[var(--border-subtle)] text-[12px]">
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-5">
+        <div className="space-y-1">
+          <h3 className="text-[12.5px] font-medium text-foreground">Local AI</h3>
+          <p className="text-[12px] text-muted-foreground">Qwen 2.5 0.5B runs on your device. No API key required.</p>
         </div>
-      ))}
-      {slots.length < 5 && <form className="flex gap-2" autoComplete="off" onSubmit={event => {
-        event.preventDefault()
-        const input = event.currentTarget.elements.namedItem('credential') as HTMLInputElement
-        const key = input.value.trim()
-        input.value = ''
-        void change({key})
-      }}>
-        <input name="credential" type="password" autoComplete="new-password" required minLength={16} maxLength={512}
-          aria-label="Groq API key" placeholder="Groq API key" className="min-w-0 flex-1 rounded-lg border bg-card px-3" />
-        <Button disabled={busy}>Add key</Button>
-      </form>}
-      {error && <p role="alert">{error}</p>}
-      </>}
+        <span className="rounded-[5px] border border-[var(--border-popover)] px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          On device
+        </span>
+      </div>
+
+      <div className="space-y-4 py-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-lg space-y-1">
+            <h3 className="text-[12.5px] font-medium text-foreground">Cloud AI &middot; Groq</h3>
+            <p className="text-[12px] leading-5 text-muted-foreground">
+              Add a Groq key to use GPT-OSS 20B with permission for individual meetings. Your Groq plan determines limits and charges.
+            </p>
+            <p className="text-[11.5px] leading-5 text-muted-foreground">
+              Cloud AI tries saved keys in order when a key is rate limited or rejected, then falls back to this device. Keys stay in Windows Credential Manager. Use one key per independently authorized organization. Keys in the same organization share limits.
+            </p>
+          </div>
+          <a
+            href="https://console.groq.com/keys"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex max-w-full shrink-0 flex-col gap-1 rounded-[6px] focus-visible:outline-primary"
+            onClick={event => {
+              if (!isTauri()) return
+              event.preventDefault()
+              void invoke('open_groq_keys').catch(() => setError('Open console.groq.com/keys in your browser.'))
+            }}
+          >
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-foreground">
+              Create a Groq API key <ArrowUpRight aria-hidden="true" size={13} />
+            </span>
+            <span className="break-all text-[11px] text-muted-foreground underline underline-offset-4 group-hover:text-foreground">
+              https://console.groq.com/keys
+            </span>
+          </a>
+        </div>
+
+        {isTauri() && (
+          <div className="space-y-3 pt-1">
+            {slots.map(slot => (
+              <div className="flex items-center justify-between gap-3 py-1" key={slot}>
+                <span className="text-[12px] text-foreground">
+                  {remove === slot ? 'Remove this key from this device?' : 'Groq key ' + slot}
+                </span>
+                <div className="flex items-center gap-2">
+                  {remove === slot && <Button size="sm" variant="ghost" onClick={() => setRemove(undefined)}>Cancel</Button>}
+                  <Button size="sm" variant="secondary" disabled={busy} onClick={() => remove === slot ? void change({ slot }) : setRemove(slot)}>
+                    {remove === slot ? 'Confirm removal' : 'Remove'}
+                  </Button>
+                </div>
+              </div>
+            ))}
+            {slots.length < 5 && (
+              <form
+                className="flex items-center gap-2 pt-1"
+                autoComplete="off"
+                onSubmit={event => {
+                  event.preventDefault()
+                  const input = event.currentTarget.elements.namedItem('credential') as HTMLInputElement
+                  const key = input.value.trim()
+                  input.value = ''
+                  void change({ key })
+                }}
+              >
+                <input
+                  name="credential"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={16}
+                  maxLength={512}
+                  aria-label="Groq API key"
+                  placeholder="Groq API key"
+                  className="h-8 min-w-0 flex-1 rounded-[6px] border border-[var(--border-strong)] bg-card px-3 text-[12px] focus:border-[var(--accent-toggle)] focus:outline-none"
+                />
+                <Button className="h-8 px-3" disabled={busy}>Add key</Button>
+              </form>
+            )}
+            {error && <p role="alert" className="text-[12px] text-red-400">{error}</p>}
+          </div>
+        )}
+      </div>
     </section>
   )
 }

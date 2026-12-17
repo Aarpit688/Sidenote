@@ -1,0 +1,44 @@
+Feedback Worker
+===============
+
+Optional server for automatic Sidenote feedback. It is kept out of the desktop
+app because a GitHub token must never ship in the client bundle. The Worker
+holds the token, deduplicates submissions, opens a PUBLIC GitHub Issue for bug
+reports, and opens a PUBLIC GitHub Discussion for ideas and other feedback.
+Security reports must use a private channel, not this Worker.
+
+Deploy
+------
+
+1. cd worker/feedback
+2. Create a KV namespace and copy its ID into wrangler.jsonc:
+   npx wrangler kv namespace create FEEDBACK
+3. Create a GitHub fine-grained token scoped to hemanshulabs/sidenote with
+   Issues: write and Discussions: write only. Store it as a secret - never in
+   a file:
+   npx wrangler secret put GITHUB_TOKEN
+4. Deploy: npx wrangler deploy
+5. Set FEEDBACK_ENDPOINT in src/features/feedback/endpoint.ts to the deployed
+   URL (for example https://sidenote-feedback.<account>.workers.dev) and
+   rebuild the app.
+
+Optional secrets: GITHUB_REPO (default hemanshulabs/sidenote),
+GITHUB_LABELS (comma-separated issue labels that already exist in the repo),
+and GITHUB_DISCUSSION_CATEGORY (category slug or name for non-bug feedback;
+defaults to Ideas for idea and General for other).
+
+Behavior
+--------
+
+- Accepts only id, category, text, version and platform, with length and
+  category checks. No raw logs, headers or meeting content are collected.
+- Deduplicates by client-generated id in KV, so retries cannot make duplicate
+  issues. Deduplication entries expire after 30 days.
+- Limits each IP to 10 submissions per day using the free KV allowance.
+- Routes category "bug" to GitHub Issues and "idea"/"other" to GitHub
+  Discussions via GraphQL.
+- Returns { "url": "...", "number": 123, "kind": "issue" | "discussion" } on
+  success; fixed error codes on failure. The desktop app queues failed
+  submissions and retries with backoff.
+
+No token, credential or submission text is stored in this repository.

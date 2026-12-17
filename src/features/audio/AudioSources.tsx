@@ -61,31 +61,31 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Audio sources</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h2 className="text-[23px] font-medium tracking-[-0.02em] text-foreground">Audio sources</h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
             Choose an app and check your overlay before the call.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={back}>Back to Meetings</Button>
       </div>
 
-      <section className="space-y-5 border-t pt-6">
+      <section className="space-y-5 border-t border-[var(--border-subtle)] pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Headphones size={17} className="text-muted-foreground" />
+            <Headphones size={15} className="text-muted-foreground" />
             <div>
-              <h3 className="text-base font-semibold">Meeting audio</h3>
-              <p className="text-xs text-muted-foreground">
+              <h3 className="text-[13px] font-medium text-foreground">Meeting audio</h3>
+              <p className="text-[11.5px] text-muted-foreground">
                 Sidenote listens to the app you choose. Your microphone stays off.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border bg-workspace px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--border-popover)] px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
               <span
                 className={cn(
                   'size-1.5 rounded-full',
-                  phase === 'live' ? 'bg-emerald-500' : phase === 'paused' || phase === 'starting' ? 'bg-amber-500' : 'bg-muted-foreground/50',
+                  phase === 'live' ? 'bg-[var(--ready)]' : phase === 'paused' || phase === 'starting' ? 'bg-amber-400' : 'bg-muted-foreground/50',
                 )}
               />
               {phaseLabel[phase]}
@@ -99,50 +99,50 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
         </div>
 
         {supported === null ? (
-          <p className="text-sm text-muted-foreground">Checking audio availability…</p>
+          <p className="text-[12px] text-muted-foreground">Checking audio availability…</p>
         ) : !supported ? (
-          <div className="rounded-xl border bg-workspace p-4 text-sm text-muted-foreground">
-            <p className="font-medium text-foreground">Capture meeting audio on Windows</p>
-            <p className="mt-1 text-xs leading-5">
+          <div className="rounded-[6px] border border-[var(--border-card)] bg-card p-4 text-[12px] text-muted-foreground">
+            <p className="text-[12.5px] font-medium text-foreground">Capture meeting audio on Windows</p>
+            <p className="mt-1 text-[11.5px] leading-5">
               Open Sidenote for Windows to capture meeting audio. You can still try the overlay here.
             </p>
           </div>
         ) : idle ? (
           <div className="space-y-5">
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-[11px]">1</span>
+              <div className="flex items-center gap-2 text-[12px] font-medium text-foreground">
+                <span className="flex size-5 items-center justify-center rounded-[5px] bg-secondary text-[10.5px] font-medium text-muted-foreground">1</span>
                 <span>Open your meeting app</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col justify-between gap-3 rounded-xl border bg-workspace p-4">
+                <div className="flex flex-col justify-between gap-3 rounded-[6px] border border-[var(--border-card)] bg-card p-4 transition-colors duration-150 hover:border-[var(--accent-toggle)]">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-semibold">Google Meet (Chrome)</p>
-                      <span className="rounded-md border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">
+                      <p className="text-[12.5px] font-medium text-foreground">Google Meet (Chrome)</p>
+                      <span className="rounded-[5px] border border-[var(--border-popover)] px-1.5 py-[1px] text-[10px] font-medium text-muted-foreground">
                         {hasMeet ? 'Detected' : 'Not open'}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+                    <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
                       Join your call in the separate Chrome window. Keep other tabs in your usual browser window.
                     </p>
                   </div>
                   {!hasMeet && (
-                    <Button variant="outline" size="sm" className="self-start" disabled={locked} onClick={() => void refresh(true)}>
+                    <Button variant="secondary" size="sm" className="self-start" disabled={locked} onClick={() => void refresh(true)}>
                       Open Meet <ExternalLink />
                     </Button>
                   )}
                 </div>
 
-                <div className="flex flex-col justify-between gap-3 rounded-xl border bg-workspace p-4">
+                <div className="flex flex-col justify-between gap-3 rounded-[6px] border border-[var(--border-card)] bg-card p-4 transition-colors duration-150 hover:border-[var(--accent-toggle)]">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-semibold">Zoom desktop app</p>
-                      <span className="rounded-md border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">
+                      <p className="text-[12.5px] font-medium text-foreground">Zoom desktop app</p>
+                      <span className="rounded-[5px] border border-[var(--border-popover)] px-1.5 py-[1px] text-[10px] font-medium text-muted-foreground">
                         {hasZoom ? 'Detected' : 'Not open'}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+                    <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
                       Open Zoom on your desktop, then select Refresh.
                     </p>
                   </div>
@@ -152,12 +152,12 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
 
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-[11px]">2</span>
+                <div className="flex items-center gap-2 text-[12px] font-medium text-foreground">
+                  <span className="flex size-5 items-center justify-center rounded-[5px] bg-secondary text-[10.5px] font-medium text-muted-foreground">2</span>
                   <span>Choose an audio source</span>
                 </div>
                 {available.length > 0 && (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-[11.5px] text-muted-foreground">
                     {available.length} {available.length === 1 ? 'source found' : 'sources found'}
                   </span>
                 )}
@@ -171,8 +171,8 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                       <label
                         key={item.stamp + item.pid}
                         className={cn(
-                          'flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-workspace px-4 py-3 text-[13px] transition-colors',
-                          isSelected ? 'border-[var(--accent-toggle)] bg-card-elevated' : 'hover:bg-[var(--bg-hover)]',
+                          'flex cursor-pointer items-center justify-between gap-3 rounded-[6px] border bg-card px-3.5 py-2.5 text-[12.5px] transition-colors duration-150',
+                          isSelected ? 'border-[var(--accent-toggle)] bg-[var(--accent-toggle)]/10' : 'border-[var(--border-card)] hover:border-[var(--accent-toggle)]/60',
                         )}
                       >
                         <span className="flex items-center gap-3">
@@ -189,17 +189,17 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                           />
                           <span>
                             <span className="font-medium text-foreground">{sourceName(item)}</span>
-                            <span className="block text-xs text-muted-foreground">
+                            <span className="block text-[11px] text-muted-foreground">
                               {item.kind === 'meet' ? 'Separate Chrome window' : 'Zoom desktop app'}
                             </span>
                           </span>
                         </span>
                         <span
                           className={cn(
-                            'rounded-md border px-2 py-0.5 font-mono text-[11px]',
+                            'rounded-[4px] px-2 py-0.5 font-mono text-[10.5px]',
                             isSelected
-                              ? 'border-transparent bg-[var(--bg-active-pill)] font-semibold text-[var(--fg-active-pill)]'
-                              : 'bg-card text-muted-foreground',
+                              ? 'bg-[var(--accent-blue)] text-white'
+                              : 'bg-secondary text-muted-foreground',
                           )}
                         >
                           Process {item.pid}
@@ -209,9 +209,10 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                   })}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed bg-workspace px-4 py-6 text-center">
-                  <p className="text-sm font-medium text-foreground">No meeting apps found</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                <div className="flex flex-col items-center rounded-[6px] border border-dashed border-[var(--border-strong)] px-4 py-7 text-center">
+                  <Headphones size={18} strokeWidth={1.6} className="mb-2 text-muted-foreground" />
+                  <p className="text-[12.5px] font-medium text-foreground">No meeting apps found</p>
+                  <p className="mt-1 text-[11.5px] text-muted-foreground">
                     {loading
                       ? 'Scanning for Google Meet and Zoom…'
                       : 'Select Open Meet, or open Zoom and select Refresh.'}
@@ -220,20 +221,20 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
               )}
             </div>
 
-            <div className="space-y-3 rounded-xl border bg-workspace p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-[11px]">3</span>
+            <div className="space-y-3 rounded-[6px] border border-[var(--border-card)] bg-card p-4">
+              <div className="flex items-center gap-2 text-[12px] font-medium text-foreground">
+                <span className="flex size-5 items-center justify-center rounded-[5px] bg-secondary text-[10.5px] font-medium text-muted-foreground">3</span>
                 <span>Review and start</span>
               </div>
 
-              <div className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
-                <Info size={14} className="mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 text-[11.5px] leading-5 text-muted-foreground">
+                <Info size={13} className="mt-1 shrink-0" />
                 <p>
                   Sidenote captures all audio from the selected app, including notifications and shared media. If installed, the English speech model transcribes it on this device. Sidenote doesn’t save audio or send it to the cloud.
                 </p>
               </div>
 
-              <label className={cn('flex items-center gap-2.5 text-[13px]', !selected && 'opacity-50')}>
+              <label className={cn('flex items-center gap-2.5 text-[12px]', !selected && 'opacity-50')}>
                 <input
                   type="checkbox"
                   className="accent-[var(--accent-toggle)]"
@@ -254,13 +255,13 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
                 >
                   Start capture
                 </Button>
-                <span className="text-xs text-muted-foreground">{readinessHint}</span>
+                <span className="text-[11.5px] text-muted-foreground">{readinessHint}</span>
               </div>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-xl border bg-workspace p-4 space-y-3">
+            <div className="rounded-[6px] border border-[var(--border-card)] bg-card p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={15} className={phase === 'live' ? 'text-emerald-500' : 'text-muted-foreground'} />
@@ -326,26 +327,26 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
         {(error || issue) && <p className="text-sm text-red-400" role="alert">{error || issue}</p>}
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 border-t py-6">
+      <section className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] py-6">
         <div className="max-w-lg space-y-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold">Screen sharing</h3>
-            <span className="rounded-md border bg-workspace px-2 py-0.5 text-[11px] text-muted-foreground">
+            <h3 className="text-[13px] font-medium text-foreground">Screen sharing</h3>
+            <span className="rounded-[5px] border border-[var(--border-popover)] px-1.5 py-[1px] text-[10px] font-medium text-muted-foreground">
               Before you share
             </span>
           </div>
-          <p className="text-xs leading-5 text-muted-foreground">
+          <p className="text-[11.5px] leading-5 text-muted-foreground">
             Share your screen with a test partner. Ask if they can see the sample answer or timer.
           </p>
           {!idle && (
-            <p className="pt-1 text-xs text-muted-foreground">
+            <p className="pt-1 text-[11.5px] text-muted-foreground">
               Stop audio capture to test the overlay.
             </p>
           )}
         </div>
         <Button
           disabled={locked}
-          variant="outline"
+          variant="secondary"
           onClick={() => {
             setLoading(true)
             void preflight().catch(() => {
