@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t files < <(find release-assets -maxdepth 1 -type f -print | sort)
+          mapfile -t files < <(find release-assets -type f -print | sort)
           test "${#files[@]}" -eq 4
           for file in "${files[@]}"; do
             sha256sum "$file" > "$file.sha256"
@@ -62,4 +62,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: gh release upload "$RELEASE_TAG" release-assets/* --repo "${GITHUB_REPOSITORY}" --clobber
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find release-assets -type f -print | sort)
+          gh release upload "$RELEASE_TAG" "${files[@]}" --repo "${GITHUB_REPOSITORY}" --clobber
