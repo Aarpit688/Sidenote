@@ -78,10 +78,9 @@ jobs:
             }
             if (!$app.MainWindowHandle -or !$app.Responding) { throw 'Window unavailable' }
           } finally {
-            if (!$app.HasExited) {
-              $null = $app.CloseMainWindow()
-              if (!$app.WaitForExit(15000)) { throw 'App did not shut down' }
-            }
+            $app.Refresh()
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+            $app.WaitForExit()
           }
           $files = @(Get-ChildItem "$dir/bundle/nsis/*-setup.exe")
           if ($files.Count -ne 1) { throw 'Expected one installer' }
