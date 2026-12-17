@@ -1,0 +1,7 @@
+# Discussions-first intake: general feedback starts as a conversation and is
+# promoted to a tracked issue only once it is a confirmed, actionable bug.
+blank_issues_enabled: false
+contact_links:
+  - name: Share feedback
+    url: https://github.com/hemanshulabs/sidenote/discussions/new/choose
+    about: Questions, ideas and early reports start here. Maintainers can create an issue from a discussion once the report is confirmed.

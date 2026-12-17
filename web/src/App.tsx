@@ -4,32 +4,25 @@ import {
   Cpu,
   Download,
   FileText,
+  GitPullRequest,
   Keyboard,
   Layers,
+  Menu,
   Mic,
   Moon,
-  Play,
   Search,
   ShieldCheck,
+  Star,
   Sun,
+  X,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CommandPalette } from './components/CommandPalette'
 import { DownloadPage } from './components/DownloadPage'
-import { OverlayPreview } from './components/OverlayPreview'
+import { Tooltip } from './components/Tooltip'
 import { featureGrid, releaseUrl, repoUrl, type FeatureGridItem } from './data/sidenote'
 
-function BrandMark() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 512 512" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="12" y="12" width="488" height="488" rx="134" fill="#ffb35a" />
-      <path d="M110 256v62m73-160v222m73-276v241m73-174v105m73-65v34" stroke="#211b16" strokeWidth="42" strokeLinecap="round" />
-      <circle cx="374" cy="365" r="36" fill="#211b16" />
-    </svg>
-  )
-}
-
-function GitHubIcon({ size = 18 }: { size?: number }) {
+function GitHubIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0">
       <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
@@ -53,6 +46,10 @@ export function App() {
     typeof window !== 'undefined' && window.location.hash === '#download' ? 'download' : 'landing',
   )
   const [searchOpen, setSearchOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState<'overview' | 'features'>('overview')
+  const [navSeq, setNavSeq] = useState(0)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -61,15 +58,55 @@ export function App() {
   useEffect(() => {
     const onHashChange = () => {
       setPage(window.location.hash === '#download' ? 'download' : 'landing')
+      setMenuOpen(false)
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
   useEffect(() => {
+    if (page !== 'landing') return
+    const updateActive = () => {
+      const featuresEl = document.getElementById('features')
+      const offset = 180
+      if (featuresEl && featuresEl.getBoundingClientRect().top <= offset) {
+        setActiveSection('features')
+      } else {
+        setActiveSection('overview')
+      }
+    }
+    updateActive()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive)
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+    }
+  }, [page])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        setMenuOpen(false)
         setSearchOpen(prev => !prev)
       }
     }
@@ -80,110 +117,183 @@ export function App() {
   function openDownload() {
     window.location.hash = '#download'
     setPage('download')
+    setMenuOpen(false)
+    setNavSeq(n => n + 1)
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }
 
   function openLanding(hash = '') {
     setPage('landing')
+    setMenuOpen(false)
+    setNavSeq(n => n + 1)
     if (hash) {
+      const next = hash === '#features' ? 'features' : 'overview'
+      setActiveSection(next)
       window.location.hash = hash
       requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }))
     } else {
+      setActiveSection('overview')
       window.history.replaceState(null, '', '#')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-default">
-      <header className="sticky top-0 z-40 h-16 border-b bg-background/85 backdrop-blur-sm">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-5 lg:flex-1">
+    <div className="flex min-h-screen flex-col bg-workspace text-foreground">
+      <header className="sticky top-0 z-40 h-14 border-b border-[var(--border-strong)] bg-background">
+        <div className="mx-auto flex h-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4 lg:flex-1">
             <button
               type="button"
               onClick={() => openLanding()}
-              className="flex items-center gap-2.5 text-base font-bold tracking-tight text-foreground"
+              className="flex shrink-0 items-center gap-2.5 rounded-[6px] py-1 pr-1 text-[15px] font-medium tracking-[-0.015em] text-foreground transition-opacity hover:opacity-90"
             >
-              <BrandMark />
+              <img src="/sidenote.svg" alt="" width={24} height={24} className="size-6 shrink-0" />
               <span>Sidenote</span>
             </button>
 
-            <nav aria-label="Primary links" className="hidden items-center gap-4 text-sm font-medium text-muted sm:flex">
-              <button
-                type="button"
-                onClick={() => openLanding('#features')}
-                className="transition-colors hover:text-foreground"
-              >
-                Features
-              </button>
-              <button
-                type="button"
-                onClick={() => openLanding('#preview')}
-                className="transition-colors hover:text-foreground"
-              >
-                Demo
-              </button>
+            <span aria-hidden="true" className="hidden h-5 w-px shrink-0 bg-[var(--border-strong)] sm:block" />
+
+            <nav aria-label="Primary links" className="hidden items-center gap-1.5 sm:flex">
+              {([
+                { id: 'overview', label: 'Overview', hash: '' },
+                { id: 'features', label: 'Features', hash: '#features' },
+              ] as const).map(item => {
+                const active = page === 'landing' && activeSection === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={active ? 'location' : undefined}
+                    onClick={() => openLanding(item.hash)}
+                    className={
+                      active
+                        ? 'surface-btn inline-flex h-8 items-center rounded-[6px] px-3 text-[13.5px] font-medium text-foreground whitespace-nowrap'
+                        : 'inline-flex h-8 items-center rounded-[6px] px-3 text-[13.5px] font-medium text-muted whitespace-nowrap transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.97]'
+                    }
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
             </nav>
           </div>
 
-          <div className="hidden flex-1 lg:flex">
+          <div className="hidden shrink-0 lg:flex">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex w-full items-center gap-2 rounded-md border bg-elevated px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-muted-bg hover:text-foreground"
+              className="flex h-9 w-[260px] items-center gap-2.5 rounded-[6px] border border-[var(--border-btn-secondary)] bg-workspace px-3 text-[13.5px] text-muted transition-[border-color,color,background-color] duration-120 hover:border-[var(--border-popover)] hover:text-foreground"
             >
-              <Search size={15} />
+              <Search size={14} className="shrink-0" />
               <span className="truncate">Search…</span>
-              <span className="ml-auto flex items-center gap-0.5">
-                <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-sm border border-border-accent bg-muted-bg px-1 font-sans text-[11px] font-medium text-foreground uppercase">
-                  Ctrl
-                </kbd>
-                <kbd className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-sm border border-border-accent bg-muted-bg px-1 font-sans text-[11px] font-medium text-foreground uppercase">
-                  K
-                </kbd>
+              <span className="ml-auto rounded-[4px] border border-[var(--border-subtle)] px-1.5 py-0.5 font-sans text-[11px] leading-none text-muted">
+                Ctrl+K
               </span>
             </button>
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 lg:flex-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              className="rounded-md p-2 text-default transition-colors hover:bg-elevated lg:hidden"
-            >
-              <Search size={18} />
-            </button>
+          <div className="flex shrink-0 items-center justify-end gap-1.5 lg:flex-1">
+            <Tooltip label="Search" shortcut="Ctrl+K">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search"
+                className="grid size-8 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96] lg:hidden"
+              >
+                <Search size={16} />
+              </button>
+            </Tooltip>
+
+            <Tooltip label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+              <button
+                type="button"
+                onClick={() => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="grid size-8 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96]"
+              >
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+            </Tooltip>
+
+            <Tooltip label="GitHub">
+              <a
+                href={repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="hidden size-8 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96] sm:grid"
+              >
+                <GitHubIcon size={16} />
+              </a>
+            </Tooltip>
+
+            <div ref={menuRef} className="relative sm:hidden">
+              <button
+                type="button"
+                aria-label="Navigation menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(prev => !prev)}
+                className="grid size-8 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96]"
+              >
+                {menuOpen ? <X size={16} /> : <Menu size={16} />}
+              </button>
+              {menuOpen && (
+                <div className="popover-surface fixed right-5 top-[62px] z-50 w-52 rounded-[8px] p-1.5">
+                  {([
+                    { id: 'overview', label: 'Overview', hash: '' },
+                    { id: 'features', label: 'Features', hash: '#features' },
+                  ] as const).map(item => {
+                    const active = page === 'landing' && activeSection === item.id
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-current={active ? 'location' : undefined}
+                        onClick={() => openLanding(item.hash)}
+                        className={
+                          active
+                            ? 'flex w-full items-center rounded-[5px] bg-[var(--accent-blue)] px-3 py-2 text-left text-[14px] font-medium text-white'
+                            : 'flex w-full items-center rounded-[5px] px-3 py-2 text-left text-[14px] font-medium text-foreground hover:bg-[var(--bg-hover)]'
+                        }
+                      >
+                        {item.label}
+                      </button>
+                    )
+                  })}
+                  <div className="my-1.5 border-t border-[var(--border-subtle)]" />
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-[5px] px-3 py-2 text-[14px] font-medium text-muted hover:bg-[var(--bg-hover)] hover:text-foreground"
+                  >
+                    <GitHubIcon size={15} />
+                    <span>GitHub</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <span aria-hidden="true" className="mx-1 hidden h-5 w-px shrink-0 bg-[var(--border-strong)] sm:block" />
 
             <button
-              type="button"
-              onClick={() => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-md p-2 text-default transition-colors hover:bg-elevated"
-            >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-
-            <a
-              href={repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="hidden rounded-md p-2 text-default transition-colors hover:bg-elevated min-[400px]:block"
-            >
-              <GitHubIcon size={18} />
-            </a>
-
-            {page === 'landing' && <button
               type="button"
               onClick={openDownload}
-              className="ml-1 inline-flex items-center gap-1.5 rounded-md bg-primary px-2 py-1.5 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover sm:px-3"
+              aria-current={page === 'download' ? 'page' : undefined}
+              className={
+                page === 'download'
+                  ? 'surface-btn inline-flex h-8 items-center gap-2 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
+                  : 'primary-btn inline-flex h-8 items-center gap-2 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
+              }
             >
               <Download size={14} className="hidden sm:block" />
               <span>Download</span>
-            </button>}
+            </button>
           </div>
         </div>
+        {navSeq > 0 && <span key={navSeq} aria-hidden="true" className="top-progress" />}
       </header>
 
       <main className="flex-1">
@@ -191,131 +301,158 @@ export function App() {
           <DownloadPage {...updates} />
         ) : (
           <div className="panel-enter">
-            <section className="mx-auto max-w-5xl px-4 pt-20 pb-14 text-center sm:px-6 sm:pt-28 sm:pb-16 lg:px-8 lg:pt-32">
-              <p className="mb-4 inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-primary">
-                {updates.release ? updates.release.tag + ' for Windows' : 'Windows desktop app'}
-              </p>
-
-              <h1 className="text-4xl font-bold tracking-tight text-balance text-foreground sm:text-6xl lg:text-[64px] lg:leading-[1.05]">
-                Bring your experience into the conversation
-              </h1>
-
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-balance text-muted sm:text-xl">
-                <strong className="font-semibold text-foreground">Sidenote</strong> turns spoken interview questions into answer suggestions based on your resume and the role, right alongside Google Meet.
-              </p>
-
-              <div className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-3">
-                <button
-                  type="button"
-                  onClick={openDownload}
-                  className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-base font-semibold text-primary-fg transition-colors hover:bg-primary-hover"
-                >
-                  <span>Get Sidenote</span>
-                  <ArrowRight size={18} />
-                </button>
-
-                <a
-                  href={repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md border border-border-accent bg-background px-4 py-2.5 text-base font-medium text-default transition-colors hover:bg-elevated"
-                >
-                  <GitHubIcon size={18} />
-                  <span>Star on GitHub</span>
-                </a>
-
-                <a
-                  href="#preview"
-                  className="inline-flex items-center gap-2 rounded-md border border-border-accent bg-background px-4 py-2.5 text-base font-medium text-default transition-colors hover:bg-elevated"
-                >
-                  <Play size={16} />
-                  <span>Try the demo</span>
-                </a>
-              </div>
-            </section>
-
-            <section id="preview" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-16 sm:px-6 lg:px-8">
-              <OverlayPreview />
-              <p className="mt-4 text-center text-sm text-muted">Use Sidenote only when everyone agrees to transcription and the interviewer permits AI assistance.</p>
-            </section>
-
-            <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-              <div className="mx-auto max-w-3xl text-center">
-                <p className="mb-3 text-sm font-semibold tracking-wide text-primary uppercase">
-                  How it works
+            <section className="mx-auto max-w-[1180px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
+              <div className="mx-auto max-w-[780px] text-center">
+                <p className="inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-popover)] bg-elevated px-3 py-1 text-[12.5px] font-medium text-foreground/90">
+                  <span className="size-1.5 rounded-full bg-[var(--accent-dot)]" aria-hidden="true" />
+                  {updates.release ? `${updates.release.tag} · Windows, macOS & Linux` : 'Windows, macOS & Linux'}
                 </p>
-                <h2 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl lg:text-5xl">
-                  From your resume to a live answer
-                </h2>
-                <p className="mt-5 text-base text-balance text-muted sm:text-lg">
-                  Prepare a meeting brief, choose your AI model and start audio capture with permission. Review each suggestion before you use it.
-                </p>
-              </div>
 
-              <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 border-y py-5 text-center sm:flex-row sm:gap-6 sm:text-left">
-                <strong className="whitespace-nowrap text-3xl font-semibold tracking-tight text-primary">100 ms</strong>
-                <p className="text-sm leading-6 text-muted">
-                  <span className="font-semibold text-foreground">Reported time from transcript to AI output.</span>{' '}
-                  This excludes speech recognition and display time. Speed varies by model and hardware. In a separate local test, the first text arrived after 1.25 seconds.
-                </p>
-              </div>
-              <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                {featureGrid.map(item => {
-                  const Icon = iconMap[item.icon]
-                  return (
-                    <div key={item.id} className="flex items-start gap-3 rounded-sm p-1">
-                      <div className="mt-0.5 shrink-0 p-0.5">
-                        <Icon size={20} className="text-primary" />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
-                        <p className="mt-1 text-[15px] leading-relaxed text-muted">
-                          {item.description}
-                        </p>
-                        {item.keys && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {item.keys.map(key => (
-                              <kbd
-                                key={key}
-                                className="inline-block rounded-md border border-border-accent bg-muted-bg px-1.5 py-0.5 font-mono text-xs font-medium text-foreground"
-                              >
-                                {key}
-                              </kbd>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
+                <h1 className="mt-6 text-[38px] font-medium leading-[1.06] tracking-[-0.035em] text-balance text-foreground sm:text-[54px] lg:text-[62px]">
+                  Bring your experience into the conversation
+                </h1>
 
-            <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
-              <div className="rounded-xl border bg-elevated px-6 py-12 text-center sm:px-12 sm:py-16">
-                <h2 className="mx-auto max-w-2xl text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-                  Start with your next interview
-                </h2>
-                <p className="mx-auto mt-4 max-w-xl text-base text-muted sm:text-lg">
-                  Set up Sidenote on Windows and try the overlay with a sample question before your call.
+                <p className="mx-auto mt-5 max-w-[600px] text-[16.5px] leading-[1.6] text-balance text-muted sm:text-[18.5px]">
+                  Sidenote listens to selected Google Meet playback, detects questions locally and drafts concise answers from your brief.
                 </p>
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
+
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={openDownload}
-                    className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary-hover"
+                    className="primary-btn inline-flex h-11 items-center gap-2.5 rounded-[7px] px-5 text-[14.5px] font-medium whitespace-nowrap"
                   >
-                    <span>Download for Windows</span>
+                    <span>Download Sidenote</span>
                     <ArrowRight size={16} />
                   </button>
+
                   <a
-                    href={updates.release?.notes ?? releaseUrl + '/latest'}
+                    href={repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md border border-border-accent bg-background px-4 py-2.5 text-sm font-medium text-default transition-colors hover:bg-muted-bg"
+                    className="surface-btn inline-flex h-11 items-center gap-2 rounded-[7px] px-5 text-[14.5px] font-medium whitespace-nowrap"
                   >
-                    <span>Release notes</span>
+                    <Star size={15} />
+                    <span>Give us a star</span>
                   </a>
+
+                  <a
+                    href={`${repoUrl}/issues`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="surface-btn inline-flex h-11 items-center gap-2 rounded-[7px] px-5 text-[14.5px] font-medium whitespace-nowrap"
+                  >
+                    <GitPullRequest size={15} />
+                    <span>Contribute</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-12 sm:mt-16">
+                <div className="overflow-hidden rounded-[10px] border border-[var(--border-popover)] bg-background">
+                  <img
+                    src="/sidenote.png"
+                    alt="Sidenote desktop app showing the Meetings workspace, sidebar navigation, and setup checklist"
+                    width={1920}
+                    height={1080}
+                    fetchPriority="high"
+                    className="block h-auto w-full"
+                  />
+                </div>
+                <p className="mt-4 text-center text-[13px] leading-6 text-muted">
+                  Use Sidenote only when everyone agrees to transcription and the interviewer permits AI assistance.
+                </p>
+              </div>
+            </section>
+
+            <section id="features" className="mx-auto max-w-[1180px] scroll-mt-16 px-5 sm:px-8">
+              <div className="border-t border-[var(--border-subtle)] py-16 sm:py-20">
+                <div className="border-b border-[var(--border-subtle)] pb-6">
+                  <h2 className="text-[30px] font-medium leading-[1.15] tracking-[-0.03em] text-foreground sm:text-[38px]">
+                    Features
+                  </h2>
+                  <p className="mt-2 text-[16px] leading-[1.6] text-muted">
+                    Built for focused interviews on Windows, macOS, and Linux.
+                  </p>
+                </div>
+
+                <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {featureGrid.map((item, idx) => {
+                    const Icon = iconMap[item.icon]
+                    return (
+                      <article
+                        key={item.id}
+                        style={{ animationDelay: `${idx * 35}ms` }}
+                        className="card-enter flex flex-col rounded-[8px] border border-[var(--border-card)] bg-elevated p-1.5 transition-colors duration-150 hover:border-[var(--accent-toggle)]"
+                      >
+                        <div className="flex items-center justify-between gap-3 px-3.5 pt-3 pb-3.5">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <Icon size={16} strokeWidth={1.7} className="shrink-0 text-muted" aria-hidden="true" />
+                            <h3 className="truncate text-[15.5px] font-medium text-foreground">{item.title}</h3>
+                          </div>
+                          <span className="text-[12.5px] tabular-nums text-muted">
+                            0{idx + 1}
+                          </span>
+                        </div>
+
+                        <div className="flex min-h-[136px] flex-1 flex-col justify-between gap-5 rounded-[5px] bg-card-inset p-5">
+                          <p className="text-[14.5px] leading-[1.65] text-muted">
+                            {item.description}
+                          </p>
+
+                          {item.keys ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {item.keys.map(key => (
+                                <kbd
+                                  key={key}
+                                  className="keycap inline-flex h-6 items-center rounded-[5px] px-2 font-sans text-[11.5px] font-medium"
+                                >
+                                  {key}
+                                </kbd>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+
+            <section className="mx-auto max-w-[1180px] px-5 sm:px-8">
+              <div className="border-t border-[var(--border-subtle)] py-16 sm:py-20">
+                <div className="flex flex-col gap-6 rounded-[10px] border border-[var(--border-strong)] bg-elevated p-7 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+                  <div className="flex items-start gap-4">
+                    <img src="/sidenote.svg" alt="" width={44} height={44} className="mt-0.5 size-11 shrink-0" />
+                    <div className="min-w-0">
+                      <h2 className="text-[24px] font-medium leading-[1.2] tracking-[-0.025em] text-foreground sm:text-[28px]">
+                        Start with your next interview
+                      </h2>
+                      <p className="mt-2 max-w-[480px] text-[15px] leading-[1.6] text-muted">
+                        Set up Sidenote on Windows, macOS, or Linux and prepare your brief before your call.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={openDownload}
+                      className="primary-btn inline-flex h-11 items-center gap-2 rounded-[7px] px-5 text-[14.5px] font-medium whitespace-nowrap"
+                    >
+                      <span>Download Sidenote</span>
+                      <ArrowRight size={15} />
+                    </button>
+                    <a
+                      href={updates.release?.notes ?? releaseUrl + '/latest'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="surface-btn inline-flex h-11 items-center gap-2 rounded-[7px] px-5 text-[14.5px] font-medium whitespace-nowrap"
+                    >
+                      <span>Release notes</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             </section>
@@ -323,30 +460,144 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 sm:px-6 lg:flex-row lg:px-8">
-          <div className="text-sm text-muted">
-            Sidenote by hemanshulabs
+      <footer className="border-t border-[var(--border-strong)] bg-background">
+        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
+          <div className="grid gap-10 py-12 sm:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] sm:py-14">
+            <div className="min-w-0 space-y-3.5">
+              <button
+                type="button"
+                onClick={() => openLanding()}
+                className="flex items-center gap-2.5 text-[15px] font-medium tracking-[-0.015em] text-foreground"
+              >
+                <img src="/sidenote.svg" alt="" width={22} height={22} className="size-[22px] shrink-0" />
+                <span>Sidenote</span>
+              </button>
+              <p className="max-w-[300px] text-[13.5px] leading-[1.6] text-muted">
+                Local-first interview assistant for Windows, macOS, and Linux. Built for sessions where AI assistance is permitted.
+              </p>
+              <p className="inline-flex items-center gap-2 rounded-[5px] border border-[var(--border-popover)] px-2.5 py-0.5 text-[12px] font-medium tabular-nums text-foreground/85">
+                <span className="size-1.5 rounded-full bg-[var(--ready)]" aria-hidden="true" />
+                {updates.release ? `${updates.release.tag} · Windows · macOS · Linux` : 'Windows · macOS · Linux'}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-[13px] font-medium text-foreground">Product</h3>
+              <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-muted">
+                <li>
+                  <button type="button" onClick={() => openLanding()} className="transition-colors hover:text-foreground">
+                    Overview
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => openLanding('#features')} className="transition-colors hover:text-foreground">
+                    Features
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={openDownload} className="transition-colors hover:text-foreground">
+                    Download
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-[13px] font-medium text-foreground">Releases</h3>
+              <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-muted">
+                <li>
+                  <a
+                    href={updates.release?.notes ?? releaseUrl + '/latest'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    Release notes
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={releaseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    All releases
+                  </a>
+                </li>
+                <li>
+                  <button type="button" onClick={openDownload} className="transition-colors hover:text-foreground">
+                    SHA-256 verification
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-[13px] font-medium text-foreground">Project</h3>
+              <ul className="mt-3.5 space-y-2.5 text-[13.5px] text-muted">
+                <li>
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    GitHub repository
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`${repoUrl}/issues`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    Report an issue
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/sponsors/hemanshulabs"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    Sponsor hemanshulabs
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <a
-              href={repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub repository"
-              className="rounded-md p-1.5 text-default transition-colors hover:bg-elevated"
-            >
-              <GitHubIcon size={16} />
-            </a>
-            <button
-              type="button"
-              onClick={() => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-md p-1.5 text-default transition-colors hover:bg-elevated"
-            >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] py-5">
+            <p className="text-[13px] text-muted">
+              Sidenote by hemanshulabs · Windows, macOS &amp; Linux
+            </p>
+
+            <div className="flex items-center gap-1.5">
+              <Tooltip label="GitHub">
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub repository"
+                  className="grid size-8 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96]"
+                >
+                  <GitHubIcon size={16} />
+                </a>
+              </Tooltip>
+              <Tooltip label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+                <button
+                  type="button"
+                  onClick={() => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))}
+                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="grid size-8 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96]"
+                >
+                  {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                </button>
+              </Tooltip>
+            </div>
           </div>
         </div>
       </footer>

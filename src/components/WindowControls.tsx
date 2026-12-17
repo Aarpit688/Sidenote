@@ -40,15 +40,15 @@ export function WindowControls() {
   const appWindow = getCurrentWindow()
 
   return (
-    <div className="ml-1 flex items-center border-l pl-1">
+    <div className="flex h-full items-center">
       <Tooltip label="Minimize" side="bottom">
         <button
           type="button"
           aria-label="Minimize window"
           onClick={() => void appWindow.minimize()}
-          className="flex h-8 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
+          className="flex h-10 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
         >
-          <Minus size={14} />
+          <Minus size={14} strokeWidth={1.5} />
         </button>
       </Tooltip>
       <Tooltip label={maximized ? 'Restore' : 'Maximize'} side="bottom">
@@ -56,9 +56,9 @@ export function WindowControls() {
           type="button"
           aria-label={maximized ? 'Restore window' : 'Maximize window'}
           onClick={() => void appWindow.toggleMaximize()}
-          className="flex h-8 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
+          className="flex h-10 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
         >
-          {maximized ? <Copy size={12} /> : <Square size={12} />}
+          {maximized ? <Copy size={12} strokeWidth={1.5} /> : <Square size={12} strokeWidth={1.5} />}
         </button>
       </Tooltip>
       <Tooltip label="Close" side="bottom">
@@ -66,9 +66,9 @@ export function WindowControls() {
           type="button"
           aria-label="Close window"
           onClick={() => void appWindow.close()}
-          className="flex h-8 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-500/15 hover:text-red-400"
+          className="flex h-10 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-red-500/20 hover:text-red-400"
         >
-          <X size={14} />
+          <X size={14} strokeWidth={1.5} />
         </button>
       </Tooltip>
     </div>

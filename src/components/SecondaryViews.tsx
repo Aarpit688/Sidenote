@@ -14,8 +14,8 @@ export function SecondaryView({
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Keyboard shortcuts</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h2 className="text-[23px] font-medium tracking-[-0.02em] text-foreground">Keyboard shortcuts</h2>
+            <p className="mt-1 text-[12px] text-muted-foreground">
               On Windows, you can use the overlay shortcuts while you’re in another app. For other shortcuts, switch to Sidenote.
             </p>
           </div>
@@ -23,20 +23,21 @@ export function SecondaryView({
             Back to Meetings
           </Button>
         </div>
-        <div className="divide-y rounded-2xl border bg-card">
+        <div className="divide-y divide-[var(--border-subtle)] rounded-[6px] border border-[var(--border-card)] bg-card">
           {[
             ['Ctrl + Shift + F8', 'Switch to the overlay'],
             ['Ctrl + Shift + F9', 'Hide or show the overlay content'],
             ['Ctrl + Shift + F10 / F11', 'Scroll the overlay up or down'],
             ['Ctrl + B', 'Toggle sidebar'],
+            ['Ctrl + F', 'Search meetings'],
             ['Ctrl + 1 / 2 / 3 / 4 / 5', 'Switch between Meetings, Audio sources, Shortcuts, Privacy and Preferences'],
             ['Tab / Shift + Tab', 'Move between controls'],
             ['Enter / Space', 'Activate the focused control'],
             ['Escape', 'Dismiss a dialog, cancel an edit or hide the overlay'],
           ].map(([keys, desc]) => (
-            <div key={keys} className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <span className="text-sm text-muted-foreground">{desc}</span>
-              <kbd className="rounded-md border bg-secondary px-2.5 py-1 font-mono text-xs">{keys}</kbd>
+            <div key={keys} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--bg-hover)]">
+              <span className="text-[12px] text-muted-foreground">{desc}</span>
+              <kbd className="rounded-[4px] border border-[var(--border-popover)]/60 bg-secondary px-2 py-0.5 font-mono text-[10.5px] text-foreground">{keys}</kbd>
             </div>
           ))}
         </div>
@@ -48,8 +49,8 @@ export function SecondaryView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Privacy &amp; safety</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h2 className="text-[23px] font-medium tracking-[-0.02em] text-foreground">Privacy &amp; safety</h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
             See when Sidenote listens, what it saves and how to check screen sharing.
           </p>
         </div>
@@ -63,14 +64,14 @@ export function SecondaryView({
           { icon: EyeOff, title: 'Screen sharing', body: 'Others may see the overlay. Test screen sharing with another participant before your interview.' },
           { icon: Lock, title: 'Local storage', body: 'The desktop app saves meeting details, resumes, agent profiles and preferences on this device. It doesn’t save audio, transcripts or answers.' },
         ].map(({ icon: Icon, title, body }) => (
-          <div key={title} className="rounded-2xl border bg-card p-4">
+          <div key={title} className="rounded-[6px] border border-[var(--border-card)] bg-card p-4 transition-colors duration-150 hover:border-[var(--accent-toggle)]">
             <Icon size={16} className="text-muted-foreground" />
-            <p className="mt-3 text-sm font-semibold">{title}</p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">{body}</p>
+            <p className="mt-3 text-[12.5px] font-medium text-foreground">{title}</p>
+            <p className="mt-1 text-[11.5px] leading-5 text-muted-foreground">{body}</p>
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-2.5 rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2.5 rounded-[6px] border border-[var(--border-card)] bg-card px-4 py-3 text-[11.5px] text-muted-foreground">
         <ShieldCheck size={15} className="shrink-0 text-muted-foreground" />
         <span>Transcription runs locally. With your approval for a meeting, Groq receives questions and matching resume excerpts. Get permission before using assistance.</span>
       </div>

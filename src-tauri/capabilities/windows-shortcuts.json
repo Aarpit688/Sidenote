@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "windows-shortcuts",
+  "description": "Windows global shortcut permissions for the desktop overlay.",
+  "platforms": ["windows"],
+  "windows": ["main"],
+  "permissions": [
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-unregister"
+  ]
+}

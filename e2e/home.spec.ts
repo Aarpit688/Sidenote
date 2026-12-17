@@ -70,6 +70,7 @@ test('preferences share type size with the test overlay', async ({ page }) => {
   await button('Increase text size').click()
   await expect(page.getByText('21 px')).toBeVisible()
   await page.reload()
+  await expect(page.getByRole('heading', { name: 'Meetings' })).toBeVisible()
   await page.keyboard.press('Control+2')
   await button('Test overlay').click()
   await button('Reading settings').click()

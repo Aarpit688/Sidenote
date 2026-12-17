@@ -14,8 +14,8 @@ export function CaptureControls({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center gap-1.5 text-xs',
-        !compact && 'rounded-lg border bg-card px-2.5 py-1',
+        'flex shrink-0 items-center gap-1.5 text-[11.5px]',
+        !compact && 'surface-btn h-[28px] rounded-[7px] px-2.5',
       )}
       aria-label="Meeting audio"
       role="group"

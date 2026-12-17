@@ -442,45 +442,80 @@ body:has(.overlay-stage[data-desktop="true"]) {
 }
 
 .preview-backdrop {
-  background: linear-gradient(115deg, #393a40, #796355);
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
 }
 
 .preferences-panel .overlay-settings {
   max-height: none;
-  gap: 20px;
+  gap: 18px;
   padding: 0;
   background: transparent;
   color: var(--fg-primary);
   accent-color: var(--accent-toggle);
+  font-size: 12px;
 }
 
 .preferences-panel button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 7px;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .preferences-panel .overlay-tabs {
   border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   flex-wrap: wrap;
+  gap: 4px;
 }
 
-.preferences-panel button[aria-pressed="true"],
-.preferences-panel button:hover {
+.preferences-panel .overlay-tabs button {
+  color: var(--fg-muted);
+}
+
+.preferences-panel button[aria-pressed="true"] {
   color: var(--fg-primary);
   background: var(--bg-secondary);
+  border: 1px solid var(--border-btn-secondary);
+  box-shadow: var(--shadow-btn-raised);
+}
+
+.preferences-panel button:hover:not([aria-pressed="true"]) {
+  color: var(--fg-primary);
+  background: var(--bg-hover);
 }
 
 .preferences-panel .overlay-options select {
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
   background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--fg-primary);
+  font-size: 12px;
+  box-shadow: none;
+  transition: border-color 120ms ease;
 }
 
-.preferences-panel .overlay-options :is(select, button) {
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+.preferences-panel .overlay-options select:focus-visible {
+  border-color: var(--accent-toggle);
+  outline: none;
+}
+
+.preferences-panel .overlay-options button {
+  border: 1px solid var(--border-card);
+  box-shadow: none;
+}
+
+.preferences-panel .overlay-options button:hover {
+  border-color: var(--accent-toggle);
 }
 
 .preferences-panel .overlay-slider span,
@@ -488,18 +523,32 @@ body:has(.overlay-stage[data-desktop="true"]) {
   color: var(--fg-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .meeting-overlay button { transition: none; }
-}
-
 .preferences-panel .overlay-font {
   background: var(--bg-card);
-  gap: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 1px;
+  gap: 6px;
+}
+
+.preferences-panel .overlay-font button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: 4px;
 }
 
 .preferences-panel .overlay-sliders {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 16px 30px;
+  gap: 14px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meeting-overlay button,
+  .preferences-panel button,
+  .preferences-panel .overlay-options select {
+    transition: none;
+  }
 }
 
 .meeting-overlay .overlay-answer {
