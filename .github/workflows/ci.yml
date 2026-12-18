@@ -49,6 +49,9 @@ jobs:
             }
           }
       - run: npm ci
+      - name: Test verified download script
+        shell: powershell
+        run: ./scripts/test-verified-download.ps1
       - name: Verify local English recognition with synthetic speech
         shell: powershell
         run: |

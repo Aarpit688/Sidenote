@@ -28,7 +28,10 @@ try {
   # 2. Uppercase manifest digest passes
   Get-VerifiedAsset "https://example.invalid/asset.bin" "upper.bin" $expectedUpper
 
-  # 3. Mismatched digest throws Could not verify <name>
+  # 3. Whitespace/newline-padded digest passes (fails on un-trimmed comparison)
+  Get-VerifiedAsset "https://example.invalid/asset.bin" "padded.bin" "  $expectedLower `n"
+
+  # 4. Mismatched digest throws Could not verify <name>
   $threw = $false
   try {
     Get-VerifiedAsset "https://example.invalid/asset.bin" "bad.bin" ("0" * 64)
@@ -40,7 +43,19 @@ try {
   }
   if (-not $threw) { throw "Expected mismatch to throw" }
 
-  Write-Output "verified-download.ps1 tests passed (lowercase, uppercase, mismatch)"
+  # 5. Empty/whitespace digest throws Could not verify <name>
+  $threwEmpty = $false
+  try {
+    Get-VerifiedAsset "https://example.invalid/asset.bin" "empty.bin" "   "
+  } catch {
+    $threwEmpty = $true
+    if ($_.Exception.Message -ne "Could not verify empty.bin") {
+      throw "Unexpected error message for empty digest: $($_.Exception.Message)"
+    }
+  }
+  if (-not $threwEmpty) { throw "Expected empty digest to throw" }
+
+  Write-Output "verified-download.ps1 tests passed (lowercase, uppercase, padded, mismatch, empty)"
 } finally {
   Remove-Item -Path $temp -Recurse -Force -ErrorAction SilentlyContinue
 }
