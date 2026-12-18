@@ -158,10 +158,12 @@ jobs:
           - Built-in feedback dialog with a category selector, privacy check, and delivery receipt states (`Bug` routes to GitHub Issues; `Idea` and `Other` route to Discussions through the feedback Worker).
           - First-run and post-update release tour carousel with no fixed slide limit, live update checks inside What's new, and direct changelog links.
           - Updated Sidenote website with multi-OS download tabs and live release checks.
+          - A focused live overlay with capture, hide/show, and End controls; question and answer editing and appearance controls are no longer inside the overlay. Its size adapts to the available display area and its hidden state collapses to a compact bar.
+          - An updated Preferences preview that reflects the selected overlay appearance and answer layout before a session.
 
-          **Upgrading from 0.4.0**
+          **Upgrading from 0.5.0**
 
-          Existing v0.4.0 installs can update in-app from About or Notifications after confirmation, or download and run the Windows setup file below.
+          Existing v0.5.0 installs can update in-app from About or Notifications after confirmation, or download and run the Windows setup file below.
 
           Sidenote for Windows x64 prepares interview sessions from a resume and job details. It transcribes selected application audio in English and suggests answers in a customizable overlay.
 

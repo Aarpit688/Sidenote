@@ -3,6 +3,15 @@ import { isTauri } from '@tauri-apps/api/core'
 import { register, unregister } from '@tauri-apps/plugin-global-shortcut'
 import { currentMonitor, getCurrentWindow, LogicalSize, PhysicalPosition } from '@tauri-apps/api/window'
 
+const MIN_OVERLAY_WIDTH = 360
+const MIN_OVERLAY_HEIGHT = 56
+const MIN_OPEN_HEIGHT = 120
+const SCREEN_MARGIN = 24
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
 // Reuse the main window so the resume never crosses into a second webview.
 export async function enterOverlay() {
   if (!isTauri()) return async () => {}
@@ -12,7 +21,11 @@ export async function enterOverlay() {
   const keys: string[] = []
   let closing = false
   const maximized = await window.isMaximized()
-  if (maximized) await window.unmaximize()
+  if (maximized) {
+    await window.unmaximize()
+    // Let Windows finish restoring the window frame before reading its bounds.
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  }
   const [size, position, monitor] = await Promise.all([
     window.innerSize(), window.outerPosition(), currentMonitor(),
   ]).catch(async error => {
@@ -38,20 +51,30 @@ export async function enterOverlay() {
   }
 
   try {
+    const appearance = loadAppearance()
     await window.setContentProtected(true)
     // On Windows the undecorated window shadow also draws an outer frame.
     // Older running desktop builds may lack this capability until restarted.
     shadowDisabled = await window.setShadow(false).then(() => true, () => false)
-    await window.setMinSize(new LogicalSize(360, 56))
-    const available = monitor ? monitor.workArea.size.width / monitor.scaleFactor - 48 : 900
-    await window.setSize(new LogicalSize(Math.min(loadAppearance().width, Math.max(360, available)), 200))
+    await window.setMinSize(new LogicalSize(MIN_OVERLAY_WIDTH, MIN_OVERLAY_HEIGHT))
+    const scale = monitor?.scaleFactor ?? 1
+    const maxLogicalWidth = monitor
+      ? Math.max(MIN_OVERLAY_WIDTH, Math.floor(monitor.workArea.size.width / scale) - SCREEN_MARGIN * 2)
+      : 900
+    const maxLogicalHeight = monitor
+      ? Math.max(MIN_OPEN_HEIGHT, Math.floor(monitor.workArea.size.height / scale) - SCREEN_MARGIN * 2)
+      : 600
+    const targetWidth = clamp(Math.round(appearance.width), MIN_OVERLAY_WIDTH, maxLogicalWidth)
+    const targetHeight = clamp(Math.round(Math.min(appearance.maxHeight, 220)), MIN_OPEN_HEIGHT, maxLogicalHeight)
+    await window.setSize(new LogicalSize(targetWidth, targetHeight))
     if (monitor) {
-      const { position, size } = monitor.workArea
-      const margin = Math.round(24 * monitor.scaleFactor)
-      const width = (await window.outerSize()).width
-      await window.setPosition(new PhysicalPosition(
-        position.x + Math.max(0, size.width - width - margin), position.y + margin,
-      ))
+      const { position: areaPos, size: areaSize } = monitor.workArea
+      const margin = Math.round(SCREEN_MARGIN * scale)
+      const physWidth = Math.round(targetWidth * scale)
+      const physHeight = Math.round(targetHeight * scale)
+      const x = clamp(areaPos.x + areaSize.width - physWidth - margin, areaPos.x, Math.max(areaPos.x, areaPos.x + areaSize.width - physWidth))
+      const y = clamp(areaPos.y + margin, areaPos.y, Math.max(areaPos.y, areaPos.y + areaSize.height - physHeight))
+      await window.setPosition(new PhysicalPosition(x, y))
     }
     await window.setAlwaysOnTop(true)
     // Keep the taskbar fallback when the keyboard entry point is unavailable.

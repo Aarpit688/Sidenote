@@ -1,3 +1,4 @@
+import { CircleHelp, GripVertical } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { fonts, loadAppearance, saveAppearance, type Appearance } from './appearance'
@@ -84,22 +85,73 @@ export function Preferences() {
       </div>
       <div key={models ? 'models' : 'overlay'} className="meeting-results space-y-6">
         {models ? <CloudKeys /> : <>
-        <div className="preview-backdrop grid place-items-center rounded-xl p-5">
-          <div aria-label="Overlay preview" className="w-full overflow-y-auto break-words" style={{
-            maxWidth: style.width, maxHeight: style.maxHeight, borderRadius: style.radius,
-            border: style.border ? '1px solid #ffffff45' : 'none',
-            padding: style.padding, backgroundColor: style.background + Math.round(style.opacity * 2.55).toString(16).padStart(2, '0'),
-            fontFamily: fonts[style.font], color: style.answer,
-          }}>
-            {style.showRole && <div className="mb-3 font-sans text-xs font-medium">Overlay preview</div>}
-            {!style.answerOnly && <p className="mb-2" style={{ color: style.question, fontSize: style.questionSize }}>What do you enjoy about your work?</p>}
-            <p style={{ fontSize: style.textSize, lineHeight: style.lineHeight, fontWeight: style.weight,
-              borderLeft: style.marker ? '2px solid ' + style.accent : 'none', paddingLeft: style.marker ? 12 : 0,
-              textAlign: style.centered ? 'center' : 'left' }}>
-              I enjoy turning a difficult problem into something simple that my team can use every day.
-            </p>
+        <div className="preview-backdrop grid place-items-center rounded-[10px] p-5">
+          <div
+            aria-label="Overlay preview"
+            className="overlay-preview-card"
+            style={{
+              maxWidth: style.width,
+              maxHeight: style.maxHeight,
+              borderRadius: style.radius,
+              borderColor: style.border ? 'rgb(255 255 255 / 16%)' : 'transparent',
+              backgroundColor: style.background + Math.round(style.opacity * 2.55).toString(16).padStart(2, '0'),
+              fontFamily: fonts[style.font],
+              color: style.answer,
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="overlay-preview-bar"
+              style={{
+                background: style.opacity < 60 || style.background !== '#0d0e10'
+                  ? 'rgb(15 16 18 / 86%)'
+                  : undefined,
+              }}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                <GripVertical size={14} className="shrink-0 text-white/60" />
+                {style.showRole && <span className="truncate">Overlay preview</span>}
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="rounded-[5px] border border-white/12 bg-white/5 px-1.5 py-[2px] text-[10.5px] leading-none text-white/75">
+                  Preview
+                </span>
+                <span className="inline-flex h-6 items-center rounded-[5px] px-2 text-[11px] font-medium text-white/75">
+                  Hide
+                </span>
+                <span className="inline-flex h-6 items-center rounded-[5px] border border-white/14 bg-white/8 px-2 text-[11px] font-medium text-white">
+                  End
+                </span>
+              </div>
+            </div>
+            <div className="overlay-preview-body" style={{ padding: `${Math.round(style.padding * 0.75)}px ${style.padding}px ${style.padding}px` }}>
+              {!style.answerOnly && (
+                <div
+                  className="mb-2.5 flex items-start gap-2 font-medium leading-[1.45]"
+                  style={{ color: style.question, fontSize: style.questionSize }}
+                >
+                  <CircleHelp size={13} className="mt-[3px] shrink-0 opacity-70" />
+                  <span>What do you enjoy about your work?</span>
+                </div>
+              )}
+              <p
+                style={{
+                  fontSize: style.textSize,
+                  lineHeight: style.lineHeight,
+                  fontWeight: style.weight,
+                  borderLeft: style.marker ? '2.5px solid ' + style.accent : 'none',
+                  paddingLeft: style.marker ? 14 : 0,
+                  textAlign: style.centered ? 'center' : 'left',
+                }}
+              >
+                I enjoy turning a difficult problem into something simple that my team can use every day.
+              </p>
+            </div>
           </div>
         </div>
+        <p className="text-[11.5px] text-muted-foreground">
+          Customize here before starting a call. Editing and settings stay out of the overlay.
+        </p>
         <div className="preferences-panel">
           <OverlaySettings value={style} update={change} />
         </div>
