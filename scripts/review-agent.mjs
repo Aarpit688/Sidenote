@@ -257,8 +257,6 @@ Set \`privateSecurity\` to true only for an exploitable vulnerability, secrets l
 }
 
 function writeSummary(context, filed, skipped, withheld, note) {
-  const file = process.env.GITHUB_STEP_SUMMARY;
-  if (!file) return;
   const lines = [
     '## Code review run',
     '',
@@ -270,7 +268,10 @@ function writeSummary(context, filed, skipped, withheld, note) {
     `- Security findings withheld from public issues: ${withheld}`,
   ];
   if (note) lines.push(`- Note: ${note}`);
-  writeFileSync(file, `${lines.join('\n')}\n`, { flag: 'a' });
+  const text = `${lines.join('\n')}\n`;
+  process.stdout.write(text);
+  const file = process.env.GITHUB_STEP_SUMMARY;
+  if (file) writeFileSync(file, text, { flag: 'a' });
 }
 
 function ensureLabel(label) {

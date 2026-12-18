@@ -99,6 +99,15 @@ jobs:
           grep -iE 'error|failed|denied|permission|auth|invalid|unknown|model|quota' "$RUNNER_TEMP/agent-output.txt" | head -n 20 || true
           exit 0
 
+      - name: Show agent output (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          echo "--- agent output begin ---"
+          head -c 4000 "$RUNNER_TEMP/agent-output.txt" || true
+          echo
+          echo "--- agent output end ---"
+
       - name: Publish findings
         env:
           GH_TOKEN: ${{ github.token }}
