@@ -28,7 +28,7 @@ jobs:
   review:
     name: Review repository
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,29 +75,41 @@ jobs:
         shell: bash
         run: |
           set +e
-          run_agent() {
-            copilot -p "$(cat "$RUNNER_TEMP/review-prompt.txt")" \
+          count="${{ steps.context.outputs.batch_count }}"
+          run_batch() {
+            local index="$1"
+            copilot -p "$(cat "$RUNNER_TEMP/review-prompt-$index.txt")" \
               -s \
               --no-auto-update \
               --no-ask-user \
-              --available-tools='read, shell(git diff:*), shell(git log:*), shell(git show:*), shell(git status:*), shell(git rev-parse:*), shell(npm run:*), shell(npm audit), shell(cargo check:*), shell(cargo clippy:*), shell(cargo test:*)' \
-              --allow-tool='read, shell(git diff:*), shell(git log:*), shell(git show:*), shell(git status:*), shell(git rev-parse:*), shell(npm run:*), shell(npm audit), shell(cargo check:*), shell(cargo clippy:*), shell(cargo test:*)' \
+              --allow-tool='shell(git diff:*), shell(git log:*), shell(git show:*), shell(git status:*), shell(git rev-parse:*), shell(npm run:*), shell(npm audit), shell(cargo check:*), shell(cargo clippy:*), shell(cargo test:*)' \
               --deny-tool=write \
               --deny-tool='shell(git push)' \
               --deny-tool='shell(git commit)' \
               --secret-env-vars='GITHUB_TOKEN,GH_TOKEN' \
-              > "$RUNNER_TEMP/agent-output.txt" 2>&1
+              > "$RUNNER_TEMP/agent-output-$index.txt" 2>&1
           }
-          run_agent
-          first=$?
-          if [ "$first" -ne 0 ]; then
-            run_agent
-            echo "retried=true" >> "$GITHUB_OUTPUT"
-          fi
-          # Surface CLI failures in the job log; the full output stays in the runner temp file.
-          echo "agent output bytes: $(wc -c < "$RUNNER_TEMP/agent-output.txt")"
-          grep -iE 'error|failed|denied|permission|auth|invalid|unknown|model|quota' "$RUNNER_TEMP/agent-output.txt" | head -n 20 || true
+          for i in $(seq 1 "$count"); do
+            run_batch "$i"
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              run_batch "$i"
+            fi
+            echo "batch $i output bytes: $(wc -c < "$RUNNER_TEMP/agent-output-$i.txt")"
+            grep -iE 'error|failed|denied|permission|auth|invalid|unknown|model|quota' "$RUNNER_TEMP/agent-output-$i.txt" | head -n 5 || true
+          done
           exit 0
+
+      - name: Show agent output (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          for i in $(seq 1 "${{ steps.context.outputs.batch_count }}"); do
+            echo "--- batch $i begin ---"
+            head -c 2000 "$RUNNER_TEMP/agent-output-$i.txt" || true
+            echo
+            echo "--- batch $i end ---"
+          done
 
       - name: Publish findings
         env:
