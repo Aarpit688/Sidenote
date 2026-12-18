@@ -5,6 +5,7 @@ export type PlatformId = 'windows' | 'macos' | 'linux'
 
 export type DownloadAsset = {
   label: string
+  detail: string
   format: string
   name: string
   size: string
@@ -58,6 +59,7 @@ function toDownloadAsset(
   all: Asset[],
   tag: string,
   label: string,
+  detail: string,
   format: string,
 ): DownloadAsset {
   const checksumAsset = all.find(
@@ -65,6 +67,7 @@ function toDownloadAsset(
   )
   return {
     label,
+    detail,
     format,
     name: item.name,
     size: formatSize(item.size),
@@ -88,24 +91,26 @@ function parseRelease(data: Release): ReleaseInfo {
   const winSetup = uploaded.find(a => a.name === `Sidenote_${tag.slice(1)}_x64-setup.exe`)
     ?? uploaded.find(a => a.name.toLowerCase().endsWith('-setup.exe'))
   if (winSetup) {
-    windows.push(toDownloadAsset(winSetup, uploaded, tag, 'Windows x64 installer', '.exe'))
+    windows.push(toDownloadAsset(winSetup, uploaded, tag, 'Windows x64 installer', 'NSIS setup (.exe)', '.exe'))
   }
 
   for (const item of uploaded) {
     const lower = item.name.toLowerCase()
     if (lower.endsWith('.dmg')) {
-      const arch = lower.includes('aarch64') || lower.includes('arm64')
-        ? 'macOS Apple Silicon'
-        : lower.includes('x64') || lower.includes('x86_64')
-          ? 'macOS Intel'
-          : 'macOS installer'
-      macos.push(toDownloadAsset(item, uploaded, tag, arch, '.dmg'))
+      const appleSilicon = lower.includes('aarch64') || lower.includes('arm64')
+      const intel = lower.includes('x64') || lower.includes('x86_64')
+      const label = appleSilicon ? 'macOS Apple Silicon' : intel ? 'macOS Intel' : 'macOS installer'
+      const detail = appleSilicon ? 'M1 – M4 chips (.dmg)' : intel ? 'x86_64 Macs (.dmg)' : 'Disk image (.dmg)'
+      macos.push(toDownloadAsset(item, uploaded, tag, label, detail, '.dmg'))
     } else if (lower.endsWith('.appimage')) {
-      linux.push(toDownloadAsset(item, uploaded, tag, 'Linux AppImage', '.AppImage'))
+      linux.push(toDownloadAsset(item, uploaded, tag, 'Linux AppImage', 'Portable x86_64 (.AppImage)', '.AppImage'))
     } else if (lower.endsWith('.deb')) {
-      linux.push(toDownloadAsset(item, uploaded, tag, 'Linux Debian / Ubuntu', '.deb'))
+      linux.push(toDownloadAsset(item, uploaded, tag, 'Linux Debian / Ubuntu', 'APT / dpkg x86_64 (.deb)', '.deb'))
     }
   }
+
+  macos.sort((a, b) => Number(a.label !== 'macOS Apple Silicon') - Number(b.label !== 'macOS Apple Silicon'))
+  linux.sort((a, b) => Number(a.format !== '.AppImage') - Number(b.format !== '.AppImage'))
 
   if (!windows.length && !macos.length && !linux.length) {
     throw Error('no_installers')
