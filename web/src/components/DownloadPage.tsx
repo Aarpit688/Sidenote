@@ -28,6 +28,7 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
   const platform = platforms.find(item => item.id === selected) ?? platforms[0]
   const assets = release?.assets[selected] ?? []
   const primary = assets[0]
+  const secondary = assets[1]
 
   return (
     <div className="panel-enter mx-auto max-w-[680px] px-5 py-16 sm:px-8 sm:py-24">
@@ -72,7 +73,7 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
 
         <div className="mt-6" aria-live="polite">
           {release ? (
-            assets.length === 1 && primary ? (
+            primary ? (
               <>
                 <a
                   href={primary.download}
@@ -82,102 +83,33 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
                   <span>Download for {platform.label}</span>
                 </a>
                 <p className="mt-4 text-[13.5px] tabular-nums text-muted">
-                  {release.tag} · {primary.size} · {release.date}
+                  {release.tag} · {primary.detail} · {primary.size} · {release.date}
                 </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                  <a
-                    className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium"
-                    href={release.notes}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Release notes <ArrowUpRight size={14} />
-                  </a>
-                  {primary.checksum && (
+                {secondary && (
+                  <p className="mt-2.5 text-[13px] text-muted">
+                    {selected === 'macos' ? 'Using an Intel Mac? ' : 'Using Debian or Ubuntu? '}
                     <a
-                      className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium"
-                      href={primary.checksum}
+                      href={secondary.download}
+                      className="font-medium text-foreground underline decoration-[var(--border-popover)] underline-offset-4 transition-colors hover:decoration-foreground"
                     >
-                      SHA-256 checksum <Download size={14} />
+                      Download {secondary.format} ({secondary.size})
                     </a>
-                  )}
-                </div>
-              </>
-            ) : assets.length > 1 ? (
-              <>
-                <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[8px] border border-[var(--border-card)] bg-workspace text-left">
-                  {assets.map((asset, index) => (
-                    <div
-                      key={asset.name}
-                      className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-medium text-foreground">{asset.label}</p>
-                        <p className="mt-0.5 text-[12.5px] tabular-nums text-muted">
-                          {asset.detail} · {asset.size}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        {asset.checksum && (
-                          <a
-                            href={asset.checksum}
-                            aria-label={`SHA-256 checksum for ${asset.name}`}
-                            className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap"
-                          >
-                            SHA-256
-                          </a>
-                        )}
-                        <a
-                          href={asset.download}
-                          aria-label={`Download ${asset.label} (${asset.name})`}
-                          className={
-                            index === 0
-                              ? 'primary-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
-                              : 'surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
-                          }
-                        >
-                          <Download size={14} />
-                          <span>Download {asset.format}</span>
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-[13px] text-muted">
-                  <span className="tabular-nums">{release.tag} · {release.date}</span>
-                  <a
-                    className="surface-btn inline-flex h-8 items-center gap-1.5 rounded-[6px] px-3 text-[12.5px] font-medium text-foreground"
-                    href={release.notes}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Release notes <ArrowUpRight size={13} />
-                  </a>
-                </div>
+                  </p>
+                )}
               </>
             ) : (
               <div className="space-y-4">
                 <p className="text-[14.5px] text-muted">
-                  {platform.label} installers ({platform.formats}) are not attached to {release.tag} yet.
+                  {platform.label} setup ({platform.formats}) is not available for {release.tag} yet.
                 </p>
-                <div className="flex flex-wrap justify-center gap-2.5">
-                  <a
-                    className="primary-btn inline-flex h-10 items-center gap-2 rounded-[6px] px-5 text-[14px] font-medium"
-                    href={`${repoUrl}/actions/workflows/platform-builds.yml`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View {platform.label} builds <ArrowUpRight size={14} />
-                  </a>
-                  <a
-                    className="surface-btn inline-flex h-10 items-center gap-1.5 rounded-[6px] px-4 text-[14px] font-medium"
-                    href={release.notes}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Release notes <ArrowUpRight size={14} />
-                  </a>
-                </div>
+                <a
+                  className="primary-btn inline-flex h-10 items-center gap-2 rounded-[6px] px-5 text-[14px] font-medium"
+                  href={`${repoUrl}/actions/workflows/platform-builds.yml`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View {platform.label} builds <ArrowUpRight size={14} />
+                </a>
               </div>
             )
           ) : failed ? (
@@ -209,10 +141,10 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
 
         <p className="mx-auto mt-8 max-w-md border-t border-[var(--border-subtle)] pt-5 text-[13px] leading-6 text-muted">
           {selected === 'windows'
-            ? 'Windows may show an unknown publisher warning. Verify the unsigned installer against its SHA-256 checksum before running it.'
+            ? 'Windows may show an unknown publisher warning when launching the unsigned setup installer.'
             : selected === 'macos'
-              ? 'macOS disk images (.dmg) are unsigned builds. Verify the SHA-256 checksum before opening, then drag Sidenote to Applications.'
-              : 'Linux packages (.AppImage and .deb) are built in CI. Verify the SHA-256 checksum; make AppImage files executable before running.'}
+              ? 'Downloads the Apple Silicon (.dmg) installer by default. Drag Sidenote to Applications after opening.'
+              : 'Downloads the portable .AppImage setup by default. Mark it executable before running, or use the .deb package for Debian and Ubuntu.'}
         </p>
       </section>
 
