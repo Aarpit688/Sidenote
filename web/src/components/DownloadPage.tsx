@@ -109,11 +109,11 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
                   {assets.map((asset, index) => (
                     <div
                       key={asset.name}
-                      className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                     >
                       <div className="min-w-0">
                         <p className="text-[14px] font-medium text-foreground">{asset.label}</p>
-                        <p className="mt-0.5 truncate text-[12.5px] tabular-nums text-muted">
+                        <p className="mt-0.5 text-[12.5px] tabular-nums text-muted">
                           {asset.detail} · {asset.size}
                         </p>
                       </div>
@@ -122,7 +122,7 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
                           <a
                             href={asset.checksum}
                             aria-label={`SHA-256 checksum for ${asset.name}`}
-                            className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium"
+                            className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap"
                           >
                             SHA-256
                           </a>
@@ -132,12 +132,12 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
                           aria-label={`Download ${asset.label} (${asset.name})`}
                           className={
                             index === 0
-                              ? 'primary-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium'
-                              : 'surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium'
+                              ? 'primary-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
+                              : 'surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
                           }
                         >
                           <Download size={14} />
-                          <span>{asset.format}</span>
+                          <span>Download {asset.format}</span>
                         </a>
                       </div>
                     </div>
@@ -200,10 +200,8 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
               </div>
             </div>
           ) : (
-            <div role="status" className="mx-auto flex max-w-[240px] flex-col items-center gap-3 py-5">
-              <div className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--border-subtle)]" aria-hidden="true">
-                <div className="inline-loader-bar h-full w-1/2 rounded-full bg-[var(--accent-toggle)]" />
-              </div>
+            <div role="status" className="flex flex-col items-center gap-3 py-5">
+              <span className="inline-spinner" aria-hidden="true" />
               <p className="text-[13.5px] text-muted">Checking the latest release…</p>
             </div>
           )}
