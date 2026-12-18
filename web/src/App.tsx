@@ -360,25 +360,32 @@ export function App() {
           <DownloadPage {...updates} />
         ) : (
           <div className={bootReady ? 'panel-enter' : undefined}>
-            <div className="border-b border-[var(--border-strong)] bg-[var(--bg-release-bar)]">
-              <div className="mx-auto flex max-w-[1180px] items-center justify-center px-5 py-2 sm:px-8">
+            <div className="border-b border-[var(--border-release-bar)] bg-[var(--bg-release-bar)]">
+              <div className="mx-auto max-w-[1180px] px-5 py-2.5 sm:px-8">
                 <a
                   href={updates.release?.notes ?? releaseUrl + '/latest'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[12.5px] leading-5 text-muted transition-colors hover:text-foreground"
+                  className="group flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-center text-[13px] leading-5 transition-opacity hover:opacity-95"
                 >
-                  <span aria-hidden="true">🎉</span>
-                  <span className="rounded-[4px] border border-[var(--border-popover)] bg-workspace px-1.5 py-[1px] text-[11px] font-medium leading-4 text-foreground">
-                    New
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] bg-[var(--accent-blue)] px-2 py-0.5 text-[11.5px] font-medium leading-4 text-white">
+                    <span aria-hidden="true">🎉</span>
+                    <span>{updates.release ? `${updates.release.tag} released` : 'New release'}</span>
                   </span>
+
                   <span className="font-medium text-foreground">
-                    {updates.release ? `Sidenote ${updates.release.tag} released` : 'New version released'}
+                    {updates.release ? `Sidenote ${updates.release.tag} is out` : 'New version released'}
                   </span>
-                  <span aria-hidden="true" className="hidden text-[var(--border-popover)] sm:inline">·</span>
-                  <span className="inline-flex items-center gap-1 text-muted transition-colors group-hover:text-foreground">
-                    <span>See what’s new</span>
-                    <ArrowRight size={12.5} className="transition-transform duration-120 group-hover:translate-x-0.5" />
+
+                  <span aria-hidden="true" className="hidden h-3.5 w-px bg-[var(--border-popover)] md:inline-block" />
+
+                  <span className="text-[12.5px] text-muted transition-colors group-hover:text-foreground">
+                    Focused overlay sizing, Preferences preview &amp; Windows, macOS &amp; Linux installers
+                  </span>
+
+                  <span className="surface-btn inline-flex h-[26px] shrink-0 items-center gap-1 rounded-[5px] px-2.5 text-[12px] font-medium text-foreground">
+                    <span>Release notes</span>
+                    <ArrowRight size={12} className="transition-transform duration-120 group-hover:translate-x-0.5" />
                   </span>
                 </a>
               </div>
