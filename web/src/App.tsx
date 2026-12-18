@@ -362,10 +362,22 @@ export function App() {
           <div className={bootReady ? 'panel-enter' : undefined}>
             <section className="mx-auto max-w-[1180px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
               <div className="mx-auto max-w-[780px] text-center">
-                <p className="inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-popover)] bg-elevated px-3 py-1 text-[12.5px] font-medium text-foreground/90">
-                  <span className="size-1.5 rounded-full bg-[var(--accent-dot)]" aria-hidden="true" />
-                  {updates.release ? `${updates.release.tag} · Windows, macOS & Linux` : 'Windows, macOS & Linux'}
-                </p>
+                <a
+                  href={updates.release?.notes ?? releaseUrl + '/latest'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-[var(--border-popover)] bg-elevated px-3.5 py-1.5 text-[13px] transition-[border-color,background-color] duration-120 hover:border-[var(--accent-toggle)] hover:bg-[var(--bg-secondary)]"
+                >
+                  <span aria-hidden="true">🎉</span>
+                  <span className="font-medium text-foreground">
+                    {updates.release ? `Sidenote ${updates.release.tag} released` : 'New release available'}
+                  </span>
+                  <span aria-hidden="true" className="h-3 w-px bg-[var(--border-strong)]" />
+                  <span className="inline-flex items-center gap-1 text-muted transition-colors group-hover:text-foreground">
+                    <span>See what’s new</span>
+                    <ArrowRight size={13} className="transition-transform duration-120 group-hover:translate-x-0.5" />
+                  </span>
+                </a>
 
                 <h1 className="mt-6 text-[38px] font-medium leading-[1.06] tracking-[-0.035em] text-balance text-foreground sm:text-[54px] lg:text-[62px]">
                   Bring your experience into the conversation
@@ -587,7 +599,7 @@ export function App() {
                 </li>
                 <li>
                   <button type="button" onClick={openDownload} className="transition-colors hover:text-foreground">
-                    SHA-256 verification
+                    Installers
                   </button>
                 </li>
               </ul>
