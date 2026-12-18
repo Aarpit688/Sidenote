@@ -1,0 +1,103 @@
+name: Code review
+
+# Twice-daily repository review plus a manual trigger for the first run.
+# The agent has file-read access only. It cannot edit code, push commits,
+# open pull requests, or comment. Issue filing is done by a separate,
+# deterministic step that validates the agent's structured output.
+on:
+  schedule:
+    - cron: '0 6 * * *'   # morning, UTC
+    - cron: '0 18 * * *'  # evening, UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+  copilot-requests: write
+
+concurrency:
+  group: code-review
+  cancel-in-progress: false
+
+env:
+  COPILOT_MODEL: ${{ vars.COPILOT_MODEL || 'gpt-5.3-codex' }}
+  COPILOT_AUTO_UPDATE: 'false'
+
+jobs:
+  review:
+    name: Review repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Tauri Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev librsvg2-dev \
+            libayatana-appindicator3-dev patchelf libasound2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Install dependencies and Copilot CLI
+        run: |
+          npm ci
+          npm_config_ignore_scripts=false npm install -g @github/copilot
+          copilot --version
+
+      - name: Prepare review context
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/review-agent.mjs context
+
+      - name: Build agent prompt
+        run: node scripts/review-agent.mjs prompt
+
+      - name: Run review agent
+        id: agent
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set +e
+          run_agent() {
+            copilot -p "$(cat "$RUNNER_TEMP/review-prompt.txt")" \
+              -s \
+              --no-auto-update \
+              --no-ask-user \
+              --available-tools='read, shell(git diff:*), shell(git log:*), shell(git show:*), shell(git status:*), shell(git rev-parse:*), shell(npm run:*), shell(npm audit), shell(cargo check:*), shell(cargo clippy:*), shell(cargo test:*)' \
+              --allow-tool='read, shell(git diff:*), shell(git log:*), shell(git show:*), shell(git status:*), shell(git rev-parse:*), shell(npm run:*), shell(npm audit), shell(cargo check:*), shell(cargo clippy:*), shell(cargo test:*)' \
+              --deny-tool=write \
+              --deny-tool='shell(git push)' \
+              --deny-tool='shell(git commit)' \
+              --secret-env-vars='GITHUB_TOKEN,GH_TOKEN' \
+              > "$RUNNER_TEMP/agent-output.txt" 2>&1
+          }
+          run_agent
+          first=$?
+          if [ "$first" -ne 0 ]; then
+            run_agent
+            echo "retried=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
+
+      - name: Publish findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/review-agent.mjs finalize
