@@ -50,6 +50,13 @@ export function App() {
   const [activeSection, setActiveSection] = useState<'overview' | 'features'>('overview')
   const [navSeq, setNavSeq] = useState(0)
   const [bootReady, setBootReady] = useState(false)
+  const [dismissedTag, setDismissedTag] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('sidenote.dismissedBanner')
+    } catch {
+      return null
+    }
+  })
   const menuRef = useRef<HTMLDivElement>(null)
   const heroImgRef = useRef<HTMLImageElement>(null)
 
@@ -360,36 +367,60 @@ export function App() {
           <DownloadPage {...updates} />
         ) : (
           <div className={bootReady ? 'panel-enter' : undefined}>
-            <div className="border-b border-[var(--border-release-bar)] bg-[var(--bg-release-bar)]">
-              <div className="mx-auto max-w-[1180px] px-5 py-2.5 sm:px-8">
-                <a
-                  href={updates.release?.notes ?? releaseUrl + '/latest'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-center text-[13px] leading-5 transition-opacity hover:opacity-95"
-                >
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] bg-[var(--accent-blue)] px-2 py-0.5 text-[11.5px] font-medium leading-4 text-white">
-                    <span aria-hidden="true">🎉</span>
-                    <span>{updates.release ? `${updates.release.tag} released` : 'New release'}</span>
-                  </span>
+            {dismissedTag !== (updates.release?.tag ?? 'latest') && (
+              <aside
+                aria-label="Latest release announcement"
+                className="border-b border-[var(--border-release-bar)] bg-[var(--bg-release-bar)]"
+              >
+                <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-5 py-2 sm:px-8">
+                  <span aria-hidden="true" className="hidden size-6 shrink-0 sm:block" />
 
-                  <span className="font-medium text-foreground">
-                    {updates.release ? `Sidenote ${updates.release.tag} is out` : 'New version released'}
-                  </span>
+                  <a
+                    href={updates.release?.notes ?? releaseUrl + '/latest'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13px] leading-5 tracking-[-0.01em]"
+                  >
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-popover)] bg-background px-2.5 py-[2px] text-[11.5px] font-medium text-foreground">
+                      <span aria-hidden="true">🎉</span>
+                      <span>{updates.release ? updates.release.tag : 'New'}</span>
+                    </span>
 
-                  <span aria-hidden="true" className="hidden h-3.5 w-px bg-[var(--border-popover)] md:inline-block" />
+                    <span className="font-medium text-foreground">
+                      {updates.release ? `New version ${updates.release.tag} released` : 'New version released'}
+                    </span>
 
-                  <span className="text-[12.5px] text-muted transition-colors group-hover:text-foreground">
-                    Focused overlay sizing, Preferences preview &amp; Windows, macOS &amp; Linux installers
-                  </span>
+                    <span aria-hidden="true" className="hidden text-muted/60 md:inline">—</span>
 
-                  <span className="surface-btn inline-flex h-[26px] shrink-0 items-center gap-1 rounded-[5px] px-2.5 text-[12px] font-medium text-foreground">
-                    <span>Release notes</span>
-                    <ArrowRight size={12} className="transition-transform duration-120 group-hover:translate-x-0.5" />
-                  </span>
-                </a>
-              </div>
-            </div>
+                    <span className="hidden font-normal text-muted md:inline">
+                      Smoother overlay sizing, Preferences preview &amp; multi-OS installers
+                    </span>
+
+                    <span className="inline-flex items-center gap-1 font-medium text-foreground transition-colors group-hover:text-[var(--accent-dot)]">
+                      <span>Release notes</span>
+                      <ArrowRight size={13} className="transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
+                    </span>
+                  </a>
+
+                  <button
+                    type="button"
+                    aria-label="Dismiss release announcement"
+                    onClick={() => {
+                      const tag = updates.release?.tag ?? 'latest'
+                      setDismissedTag(tag)
+                      try {
+                        localStorage.setItem('sidenote.dismissedBanner', tag)
+                      } catch {
+                        // Ignore unavailable storage.
+                      }
+                    }}
+                    className="grid size-6 shrink-0 place-items-center rounded-[5px] text-muted transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              </aside>
+            )}
 
             <section className="mx-auto max-w-[1180px] px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
               <div className="mx-auto max-w-[780px] text-center">

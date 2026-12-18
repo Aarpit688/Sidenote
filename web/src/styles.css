@@ -27,8 +27,8 @@
   --bg-workspace: #222222;
   --bg-card: #2a2a2a;
   --bg-card-inset: #262626;
-  --bg-release-bar: color-mix(in srgb, var(--accent-toggle) 8%, var(--bg-card));
-  --border-release-bar: color-mix(in srgb, var(--accent-toggle) 24%, var(--border-strong));
+  --bg-release-bar: #1d1d1d;
+  --border-release-bar: #323232;
   --bg-thumb-list: #282828;
   --bg-tab-hover: #303030;
   --bg-secondary: #373737;
@@ -82,8 +82,8 @@
   --bg-workspace: #ffffff;
   --bg-card: #f5f5f5;
   --bg-card-inset: #ffffff;
-  --bg-release-bar: color-mix(in srgb, var(--accent-toggle) 7%, var(--bg-card));
-  --border-release-bar: color-mix(in srgb, var(--accent-toggle) 22%, var(--border-strong));
+  --bg-release-bar: #f9f9fb;
+  --border-release-bar: #e2e2e2;
   --bg-thumb-list: #efefef;
   --bg-tab-hover: #ebebeb;
   --bg-secondary: #e8e8e8;
