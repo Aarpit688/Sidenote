@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  COPILOT_MODEL: ${{ vars.COPILOT_MODEL || 'gpt-5.3-codex' }}
+  # Leave the model unset so Copilot CLI uses a model available to the account.
   COPILOT_AUTO_UPDATE: 'false'
 
 jobs:
@@ -94,6 +94,9 @@ jobs:
             run_agent
             echo "retried=true" >> "$GITHUB_OUTPUT"
           fi
+          # Surface CLI failures in the job log; the full output stays in the runner temp file.
+          echo "agent output bytes: $(wc -c < "$RUNNER_TEMP/agent-output.txt")"
+          grep -iE 'error|failed|denied|permission|auth|invalid|unknown|model|quota' "$RUNNER_TEMP/agent-output.txt" | head -n 20 || true
           exit 0
 
       - name: Publish findings
