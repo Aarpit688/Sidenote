@@ -27,6 +27,7 @@
   --bg-workspace: #222222;
   --bg-card: #2a2a2a;
   --bg-card-inset: #262626;
+  --bg-release-bar: #252525;
   --bg-thumb-list: #282828;
   --bg-tab-hover: #303030;
   --bg-secondary: #373737;
@@ -80,6 +81,7 @@
   --bg-workspace: #ffffff;
   --bg-card: #f5f5f5;
   --bg-card-inset: #ffffff;
+  --bg-release-bar: #f9f9f9;
   --bg-thumb-list: #efefef;
   --bg-tab-hover: #ebebeb;
   --bg-secondary: #e8e8e8;

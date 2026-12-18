@@ -360,26 +360,33 @@ export function App() {
           <DownloadPage {...updates} />
         ) : (
           <div className={bootReady ? 'panel-enter' : undefined}>
-            <section className="mx-auto max-w-[1180px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
-              <div className="mx-auto max-w-[780px] text-center">
+            <div className="border-b border-[var(--border-strong)] bg-[var(--bg-release-bar)]">
+              <div className="mx-auto flex max-w-[1180px] items-center justify-center px-5 py-2 sm:px-8">
                 <a
                   href={updates.release?.notes ?? releaseUrl + '/latest'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-[var(--border-popover)] bg-elevated px-3.5 py-1.5 text-[13px] transition-[border-color,background-color] duration-120 hover:border-[var(--accent-toggle)] hover:bg-[var(--bg-secondary)]"
+                  className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[12.5px] leading-5 text-muted transition-colors hover:text-foreground"
                 >
                   <span aria-hidden="true">🎉</span>
-                  <span className="font-medium text-foreground">
-                    {updates.release ? `Sidenote ${updates.release.tag} released` : 'New release available'}
+                  <span className="rounded-[4px] border border-[var(--border-popover)] bg-workspace px-1.5 py-[1px] text-[11px] font-medium leading-4 text-foreground">
+                    New
                   </span>
-                  <span aria-hidden="true" className="h-3 w-px bg-[var(--border-strong)]" />
+                  <span className="font-medium text-foreground">
+                    {updates.release ? `Sidenote ${updates.release.tag} released` : 'New version released'}
+                  </span>
+                  <span aria-hidden="true" className="hidden text-[var(--border-popover)] sm:inline">·</span>
                   <span className="inline-flex items-center gap-1 text-muted transition-colors group-hover:text-foreground">
                     <span>See what’s new</span>
-                    <ArrowRight size={13} className="transition-transform duration-120 group-hover:translate-x-0.5" />
+                    <ArrowRight size={12.5} className="transition-transform duration-120 group-hover:translate-x-0.5" />
                   </span>
                 </a>
+              </div>
+            </div>
 
-                <h1 className="mt-6 text-[38px] font-medium leading-[1.06] tracking-[-0.035em] text-balance text-foreground sm:text-[54px] lg:text-[62px]">
+            <section className="mx-auto max-w-[1180px] px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
+              <div className="mx-auto max-w-[780px] text-center">
+                <h1 className="text-[38px] font-medium leading-[1.06] tracking-[-0.035em] text-balance text-foreground sm:text-[54px] lg:text-[62px]">
                   Bring your experience into the conversation
                 </h1>
 
