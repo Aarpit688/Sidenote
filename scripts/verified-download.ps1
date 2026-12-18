@@ -5,8 +5,8 @@ function Get-VerifiedAsset($url, $name, $sha) {
   $stream = [IO.File]::OpenRead($file)
   $hasher = [Security.Cryptography.SHA256]::Create()
   try {
-    $actual = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '')
-    if ($actual -ne $sha) { throw "Could not verify $name" }
+    $actual = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    if ($actual -ne $sha.ToLowerInvariant()) { throw "Could not verify $name" }
   } finally {
     $stream.Dispose()
     $hasher.Dispose()
