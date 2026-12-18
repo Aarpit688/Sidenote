@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a reproducible bug in Sidenote using synthetic data only
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report reproducible bugs using synthetic examples only. Never share real API keys, meeting links, recordings, transcripts, resume files, or unredacted personal data. For security vulnerabilities or exposed credentials, do **not** open a public issue or discussion—contact [@hemanshulabs](https://github.com/hemanshulabs) privately to request a reporting channel.
+  - type: input
+    id: version
+    attributes:
+      label: Sidenote version and commit
+      description: Version shown in About (or commit SHA if running from source).
+      placeholder: 'v0.5.1'
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Platform / mode
+      options:
+        - Windows 11 x64 desktop app
+        - macOS desktop app
+        - Linux desktop app
+        - Browser preview / web site
+        - Development / source build
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior clearly and concisely.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce (synthetic input)
+      description: Provide minimal steps using invented text, synthetic audio, or test providers.
+      placeholder: |
+        1. Open Preferences...
+        2. Trigger...
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report uses synthetic examples only and contains no real meeting content, resume data, credentials, or private personal information.
+          required: true

@@ -3,6 +3,7 @@ name = "sidenote"
 version = "0.5.1"
 description = "Desktop interview assistant"
 edition = "2021"
+license = "MIT"
 publish = false
 
 [build-dependencies]
