@@ -370,33 +370,33 @@ export function App() {
             {dismissedTag !== (updates.release?.tag ?? 'latest') && (
               <aside
                 aria-label="Latest release announcement"
-                className="border-b border-[var(--border-release-bar)] bg-[var(--bg-release-bar)]"
+                className="border-b border-[var(--border-subtle)] bg-card-inset"
               >
-                <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-5 py-2 sm:px-8">
-                  <span aria-hidden="true" className="hidden size-6 shrink-0 sm:block" />
+                <div className="mx-auto flex min-h-10 max-w-[1180px] items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-8">
+                  <span aria-hidden="true" className="hidden size-7 shrink-0 sm:block" />
 
                   <a
                     href={updates.release?.notes ?? releaseUrl + '/latest'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13px] leading-5 tracking-[-0.01em]"
+                    className="group flex min-w-0 flex-1 flex-wrap items-center justify-start gap-x-2.5 gap-y-1 text-[12.5px] leading-5 tracking-[-0.01em] sm:justify-center sm:text-[13px]"
                   >
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-popover)] bg-background px-2.5 py-[2px] text-[11.5px] font-medium text-foreground">
-                      <span aria-hidden="true">🎉</span>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border border-[var(--border-popover)] bg-elevated px-2 py-0.5 text-[11.5px] font-medium tabular-nums text-foreground transition-colors group-hover:border-[var(--accent-toggle)] sm:text-[12px]">
+                      <span aria-hidden="true" className="leading-none">🎉</span>
                       <span>{updates.release ? updates.release.tag : 'New'}</span>
                     </span>
 
-                    <span className="font-medium text-foreground">
-                      {updates.release ? `New version ${updates.release.tag} released` : 'New version released'}
+                    <span className="shrink-0 font-medium text-foreground">
+                      New version released
                     </span>
 
-                    <span aria-hidden="true" className="hidden text-muted/60 md:inline">—</span>
+                    <span aria-hidden="true" className="hidden h-3.5 w-px shrink-0 bg-[var(--border-strong)] lg:block" />
 
-                    <span className="hidden font-normal text-muted md:inline">
+                    <span className="hidden truncate font-normal text-muted lg:inline">
                       Smoother overlay sizing, Preferences preview &amp; multi-OS installers
                     </span>
 
-                    <span className="inline-flex items-center gap-1 font-medium text-foreground transition-colors group-hover:text-[var(--accent-dot)]">
+                    <span className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground underline decoration-[var(--border-popover)] underline-offset-4 transition-colors group-hover:decoration-foreground">
                       <span>Release notes</span>
                       <ArrowRight size={13} className="transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
                     </span>
@@ -414,9 +414,9 @@ export function App() {
                         // Ignore unavailable storage.
                       }
                     }}
-                    className="grid size-6 shrink-0 place-items-center rounded-[5px] text-muted transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground"
+                    className="grid size-7 shrink-0 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96]"
                   >
-                    <X size={13} />
+                    <X size={14} />
                   </button>
                 </div>
               </aside>
