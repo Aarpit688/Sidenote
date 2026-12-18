@@ -18,8 +18,8 @@ function detectPlatform(): PlatformId {
 }
 
 const help = [
-  ['How do I install Sidenote?', 'On Windows, run the .exe installer; setup downloads about 570 MB of local models plus runtime files. On macOS, open the .dmg and drag Sidenote to Applications. On Linux, install the .deb package or make the .AppImage executable.'],
-  ['How do I upgrade from v0.3.0?', 'Run the latest Windows installer once. Starting with v0.4.0, the desktop app checks for new releases and asks before installing a signed update. You can also check manually in About.'],
+  ['How do I install Sidenote?', 'On Windows, run the .exe installer; setup downloads about 570 MB of local models plus runtime files. On macOS, open the .dmg (Apple Silicon or Intel) and drag Sidenote to Applications. On Linux, install the .deb package or run chmod +x on the .AppImage.'],
+  ['How do I upgrade from an earlier version?', 'Run the latest installer for your OS. Starting with v0.4.0 on Windows, the desktop app checks for new releases and asks before installing a signed update. On macOS and Linux, replace your previous app or package with the newer release below.'],
   ['Do I need an API key?', 'Local AI works without a key once setup finishes. For Cloud AI, add your own Groq key under Preferences, then Models & API keys. Groq limits and charges may apply.'],
 ]
 
@@ -28,6 +28,7 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
   const platform = platforms.find(item => item.id === selected) ?? platforms[0]
   const assets = release?.assets[selected] ?? []
   const primary = assets[0]
+  const secondary = assets[1]
 
   return (
     <div className="panel-enter mx-auto max-w-[680px] px-5 py-16 sm:px-8 sm:py-24">
@@ -72,69 +73,43 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
 
         <div className="mt-6" aria-live="polite">
           {release ? (
-            assets.length > 0 && primary ? (
+            primary ? (
               <>
-                <div className="flex flex-wrap justify-center gap-2.5">
-                  {assets.map((asset, index) => (
-                    <a
-                      key={asset.name}
-                      href={asset.download}
-                      className={
-                        index === 0
-                          ? 'primary-btn inline-flex h-11 items-center justify-center gap-2.5 rounded-[7px] px-6 text-[14.5px] font-medium'
-                          : 'surface-btn inline-flex h-11 items-center justify-center gap-2 rounded-[7px] px-5 text-[14px] font-medium'
-                      }
-                    >
-                      <Download size={16} />
-                      <span>{assets.length > 1 ? asset.label : `Download for ${platform.label}`}</span>
-                    </a>
-                  ))}
-                </div>
+                <a
+                  href={primary.download}
+                  className="primary-btn inline-flex h-11 items-center justify-center gap-2.5 rounded-[7px] px-6 text-[14.5px] font-medium"
+                >
+                  <Download size={16} />
+                  <span>Download for {platform.label}</span>
+                </a>
                 <p className="mt-4 text-[13.5px] tabular-nums text-muted">
-                  {release.tag} · {primary.size} · {release.date}
+                  {release.tag} · {primary.detail} · {primary.size} · {release.date}
                 </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                  <a
-                    className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium"
-                    href={release.notes}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Release notes <ArrowUpRight size={14} />
-                  </a>
-                  {primary.checksum && (
+                {secondary && (
+                  <p className="mt-2.5 text-[13px] text-muted">
+                    {selected === 'macos' ? 'Using an Intel Mac? ' : 'Using Debian or Ubuntu? '}
                     <a
-                      className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium"
-                      href={primary.checksum}
+                      href={secondary.download}
+                      className="font-medium text-foreground underline decoration-[var(--border-popover)] underline-offset-4 transition-colors hover:decoration-foreground"
                     >
-                      SHA-256 checksum <Download size={14} />
+                      Download {secondary.format} ({secondary.size})
                     </a>
-                  )}
-                </div>
+                  </p>
+                )}
               </>
             ) : (
               <div className="space-y-4">
                 <p className="text-[14.5px] text-muted">
-                  {platform.label} installers ({platform.formats}) are not attached to {release.tag} yet.
+                  {platform.label} setup ({platform.formats}) is not available for {release.tag} yet.
                 </p>
-                <div className="flex flex-wrap justify-center gap-2.5">
-                  <a
-                    className="primary-btn inline-flex h-10 items-center gap-2 rounded-[6px] px-5 text-[14px] font-medium"
-                    href={`${repoUrl}/actions/workflows/platform-builds.yml`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View {platform.label} builds <ArrowUpRight size={14} />
-                  </a>
-                  <a
-                    className="surface-btn inline-flex h-10 items-center gap-1.5 rounded-[6px] px-4 text-[14px] font-medium"
-                    href={release.notes}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Release notes <ArrowUpRight size={14} />
-                  </a>
-                </div>
+                <a
+                  className="primary-btn inline-flex h-10 items-center gap-2 rounded-[6px] px-5 text-[14px] font-medium"
+                  href={`${repoUrl}/actions/workflows/platform-builds.yml`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View {platform.label} builds <ArrowUpRight size={14} />
+                </a>
               </div>
             )
           ) : failed ? (
@@ -157,14 +132,19 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
               </div>
             </div>
           ) : (
-            <p className="py-5 text-[14.5px] text-muted">Checking the latest release…</p>
+            <div role="status" className="flex flex-col items-center gap-3 py-5">
+              <span className="inline-spinner" aria-hidden="true" />
+              <p className="text-[13.5px] text-muted">Checking the latest release…</p>
+            </div>
           )}
         </div>
 
         <p className="mx-auto mt-8 max-w-md border-t border-[var(--border-subtle)] pt-5 text-[13px] leading-6 text-muted">
           {selected === 'windows'
-            ? 'Windows may show an unknown publisher warning. Verify the unsigned installer against its SHA-256 checksum before running it.'
-            : `${platform.label} packages are built in CI as unsigned artifacts. Verify downloads before opening them.`}
+            ? 'Windows may show an unknown publisher warning when launching the unsigned setup installer.'
+            : selected === 'macos'
+              ? 'Downloads the Apple Silicon (.dmg) installer by default. Drag Sidenote to Applications after opening.'
+              : 'Downloads the portable .AppImage setup by default. Mark it executable before running, or use the .deb package for Debian and Ubuntu.'}
         </p>
       </section>
 

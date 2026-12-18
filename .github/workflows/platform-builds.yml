@@ -95,3 +95,50 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
           if-no-files-found: error
           retention-days: 14
+
+  attach:
+    name: Attach macOS and Linux installers
+    needs: [macos, linux]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-x86_64-apple-darwin
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-aarch64-apple-darwin
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x86_64-unknown-linux-gnu
+          path: release-assets
+      - name: Create SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find release-assets -type f -print | sort)
+          test "${#files[@]}" -eq 4
+          for file in "${files[@]}"; do
+            (cd "$(dirname "$file")" && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
+          done
+      - name: Wait for GitHub release and attach installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 90); do
+            if gh release view "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx 'false'; then
+              break
+            fi
+            sleep 20
+          done
+          gh release view "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null
+          mapfile -t files < <(find release-assets -type f -print | sort)
+          gh release upload "$RELEASE_TAG" "${files[@]}" --repo "${GITHUB_REPOSITORY}" --clobber

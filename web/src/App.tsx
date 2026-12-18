@@ -49,7 +49,73 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState<'overview' | 'features'>('overview')
   const [navSeq, setNavSeq] = useState(0)
+  const [bootReady, setBootReady] = useState(false)
+  const [dismissedTag, setDismissedTag] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('sidenote.dismissedBanner')
+    } catch {
+      return null
+    }
+  })
   const menuRef = useRef<HTMLDivElement>(null)
+  const heroImgRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const loader = document.getElementById('boot-loader')
+    if (!loader) {
+      const id = window.setTimeout(() => setBootReady(true), 0)
+      return () => window.clearTimeout(id)
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const startedAt = performance.now()
+    let settled = false
+    let minTimer = 0
+    let maxTimer = 0
+    let removeTimer = 0
+
+    const dismiss = () => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(minTimer)
+      window.clearTimeout(maxTimer)
+      const finish = () => {
+        setBootReady(true)
+        loader.dataset.state = 'done'
+        removeTimer = window.setTimeout(() => loader.remove(), reducedMotion ? 0 : 260)
+      }
+      if (reducedMotion) {
+        finish()
+        return
+      }
+      const remaining = Math.max(0, 480 - (performance.now() - startedAt))
+      minTimer = window.setTimeout(finish, remaining)
+    }
+
+    const fontsReady = document.fonts?.ready.catch(() => {}) ?? Promise.resolve()
+    const heroImg = heroImgRef.current
+    const heroReady = heroImg && !heroImg.complete
+      ? new Promise<void>(resolve => {
+          const done = () => {
+            heroImg.removeEventListener('load', done)
+            heroImg.removeEventListener('error', done)
+            resolve()
+          }
+          heroImg.addEventListener('load', done, { once: true })
+          heroImg.addEventListener('error', done, { once: true })
+        })
+      : Promise.resolve()
+
+    void Promise.all([fontsReady, heroReady]).then(dismiss)
+    maxTimer = window.setTimeout(dismiss, 1400)
+
+    return () => {
+      settled = true
+      window.clearTimeout(minTimer)
+      window.clearTimeout(maxTimer)
+      window.clearTimeout(removeTimer)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -300,15 +366,65 @@ export function App() {
         {page === 'download' ? (
           <DownloadPage {...updates} />
         ) : (
-          <div className="panel-enter">
-            <section className="mx-auto max-w-[1180px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
-              <div className="mx-auto max-w-[780px] text-center">
-                <p className="inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-popover)] bg-elevated px-3 py-1 text-[12.5px] font-medium text-foreground/90">
-                  <span className="size-1.5 rounded-full bg-[var(--accent-dot)]" aria-hidden="true" />
-                  {updates.release ? `${updates.release.tag} · Windows, macOS & Linux` : 'Windows, macOS & Linux'}
-                </p>
+          <div className={bootReady ? 'panel-enter' : undefined}>
+            {dismissedTag !== (updates.release?.tag ?? 'latest') && (
+              <aside
+                aria-label="Latest release announcement"
+                className="border-b border-[var(--border-subtle)] bg-card-inset"
+              >
+                <div className="mx-auto flex min-h-10 max-w-[1180px] items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-8">
+                  <span aria-hidden="true" className="hidden size-7 shrink-0 sm:block" />
 
-                <h1 className="mt-6 text-[38px] font-medium leading-[1.06] tracking-[-0.035em] text-balance text-foreground sm:text-[54px] lg:text-[62px]">
+                  <a
+                    href={updates.release?.notes ?? releaseUrl + '/latest'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-w-0 flex-1 flex-wrap items-center justify-start gap-x-2.5 gap-y-1 text-[12.5px] leading-5 tracking-[-0.01em] sm:justify-center sm:text-[13px]"
+                  >
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border border-[var(--border-popover)] bg-elevated px-2 py-0.5 text-[11.5px] font-medium tabular-nums text-foreground transition-colors group-hover:border-[var(--accent-toggle)] sm:text-[12px]">
+                      <span aria-hidden="true" className="leading-none">🎉</span>
+                      <span>{updates.release ? updates.release.tag : 'New'}</span>
+                    </span>
+
+                    <span className="shrink-0 font-medium text-foreground">
+                      New version released
+                    </span>
+
+                    <span aria-hidden="true" className="hidden h-3.5 w-px shrink-0 bg-[var(--border-strong)] lg:block" />
+
+                    <span className="hidden truncate font-normal text-muted lg:inline">
+                      Smoother overlay sizing, Preferences preview &amp; multi-OS installers
+                    </span>
+
+                    <span className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground underline decoration-[var(--border-popover)] underline-offset-4 transition-colors group-hover:decoration-foreground">
+                      <span>Release notes</span>
+                      <ArrowRight size={13} className="transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
+                    </span>
+                  </a>
+
+                  <button
+                    type="button"
+                    aria-label="Dismiss release announcement"
+                    onClick={() => {
+                      const tag = updates.release?.tag ?? 'latest'
+                      setDismissedTag(tag)
+                      try {
+                        localStorage.setItem('sidenote.dismissedBanner', tag)
+                      } catch {
+                        // Ignore unavailable storage.
+                      }
+                    }}
+                    className="grid size-7 shrink-0 place-items-center rounded-[6px] text-muted transition-[color,background-color,transform] duration-120 hover:bg-[var(--bg-hover)] hover:text-foreground motion-safe:active:scale-[0.96]"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </aside>
+            )}
+
+            <section className="mx-auto max-w-[1180px] px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20">
+              <div className="mx-auto max-w-[780px] text-center">
+                <h1 className="text-[38px] font-medium leading-[1.06] tracking-[-0.035em] text-balance text-foreground sm:text-[54px] lg:text-[62px]">
                   Bring your experience into the conversation
                 </h1>
 
@@ -351,6 +467,7 @@ export function App() {
               <div className="mt-12 sm:mt-16">
                 <div className="overflow-hidden rounded-[10px] border border-[var(--border-popover)] bg-background">
                   <img
+                    ref={heroImgRef}
                     src="/sidenote.png"
                     alt="Sidenote desktop app showing the Meetings workspace, sidebar navigation, and setup checklist"
                     width={1920}
@@ -382,8 +499,8 @@ export function App() {
                     return (
                       <article
                         key={item.id}
-                        style={{ animationDelay: `${idx * 35}ms` }}
-                        className="card-enter flex flex-col rounded-[8px] border border-[var(--border-card)] bg-elevated p-1.5 transition-colors duration-150 hover:border-[var(--accent-toggle)]"
+                        style={bootReady ? { animationDelay: `${idx * 35}ms` } : undefined}
+                        className={`${bootReady ? 'card-enter ' : ''}flex flex-col rounded-[8px] border border-[var(--border-card)] bg-elevated p-1.5 transition-colors duration-150 hover:border-[var(--accent-toggle)]`}
                       >
                         <div className="flex items-center justify-between gap-3 px-3.5 pt-3 pb-3.5">
                           <div className="flex min-w-0 items-center gap-2.5">
@@ -527,7 +644,7 @@ export function App() {
                 </li>
                 <li>
                   <button type="button" onClick={openDownload} className="transition-colors hover:text-foreground">
-                    SHA-256 verification
+                    Installers
                   </button>
                 </li>
               </ul>

@@ -178,6 +178,6 @@ jobs:
 
           Use only when everyone agrees to transcription and the interviewer permits AI assistance. Choose Local AI or Cloud AI for each meeting. Optional Groq processing sends questions and relevant resume excerpts with per-meeting permission. Review suggestions for accuracy.
 
-          Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred. macOS and Linux installers are not yet attached to GitHub releases; see the platform builds workflow for CI status.
+          Automated tests use synthetic speech and simulated cloud responses. Live Groq fallback and Google Meet screen sharing have not been independently verified. Check visibility with another participant using sample content before sharing. Zoom support is deferred. macOS (.dmg) and Linux (.AppImage, .deb) installers are attached alongside the Windows setup when platform builds finish; verify SHA-256 checksums before opening.
           NOTES
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sidenote $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" *.exe *.sha256 *.sig latest.json

@@ -10,8 +10,68 @@
     />
     <link rel="icon" type="image/svg+xml" href="/sidenote.svg" />
     <title>Sidenote | AI Interview Assistant for Windows, macOS &amp; Linux</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #222222;
+      }
+
+      .boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        background: #222222;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), visibility 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .boot-loader[data-state="done"] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .boot-spinner {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 2px solid #353535;
+        border-top-color: #f0f0f0;
+        animation: boot-spin 720ms linear infinite;
+      }
+
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-loader {
+          transition: none;
+        }
+        .boot-spinner {
+          animation: none;
+          border-top-color: #353535;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .boot-loader {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
+    <div id="boot-loader" class="boot-loader" role="status" aria-live="polite" aria-label="Loading Sidenote">
+      <div class="boot-spinner" aria-hidden="true"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

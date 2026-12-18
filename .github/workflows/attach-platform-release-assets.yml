@@ -55,7 +55,7 @@ jobs:
           mapfile -t files < <(find release-assets -type f -print | sort)
           test "${#files[@]}" -eq 4
           for file in "${files[@]}"; do
-            sha256sum "$file" > "$file.sha256"
+            (cd "$(dirname "$file")" && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
           done
 
       - name: Attach installers and checksums to the release
