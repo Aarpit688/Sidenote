@@ -18,8 +18,8 @@ function detectPlatform(): PlatformId {
 }
 
 const help = [
-  ['How do I install Sidenote?', 'On Windows, run the .exe installer; setup downloads about 570 MB of local models plus runtime files. On macOS, open the .dmg and drag Sidenote to Applications. On Linux, install the .deb package or make the .AppImage executable.'],
-  ['How do I upgrade from v0.3.0?', 'Run the latest Windows installer once. Starting with v0.4.0, the desktop app checks for new releases and asks before installing a signed update. You can also check manually in About.'],
+  ['How do I install Sidenote?', 'On Windows, run the .exe installer; setup downloads about 570 MB of local models plus runtime files. On macOS, open the .dmg (Apple Silicon or Intel) and drag Sidenote to Applications. On Linux, install the .deb package or run chmod +x on the .AppImage.'],
+  ['How do I upgrade from an earlier version?', 'Run the latest installer for your OS. Starting with v0.4.0 on Windows, the desktop app checks for new releases and asks before installing a signed update. On macOS and Linux, replace your previous app or package with the newer release below.'],
   ['Do I need an API key?', 'Local AI works without a key once setup finishes. For Cloud AI, add your own Groq key under Preferences, then Models & API keys. Groq limits and charges may apply.'],
 ]
 
@@ -72,24 +72,15 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
 
         <div className="mt-6" aria-live="polite">
           {release ? (
-            assets.length > 0 && primary ? (
+            assets.length === 1 && primary ? (
               <>
-                <div className="flex flex-wrap justify-center gap-2.5">
-                  {assets.map((asset, index) => (
-                    <a
-                      key={asset.name}
-                      href={asset.download}
-                      className={
-                        index === 0
-                          ? 'primary-btn inline-flex h-11 items-center justify-center gap-2.5 rounded-[7px] px-6 text-[14.5px] font-medium'
-                          : 'surface-btn inline-flex h-11 items-center justify-center gap-2 rounded-[7px] px-5 text-[14px] font-medium'
-                      }
-                    >
-                      <Download size={16} />
-                      <span>{assets.length > 1 ? asset.label : `Download for ${platform.label}`}</span>
-                    </a>
-                  ))}
-                </div>
+                <a
+                  href={primary.download}
+                  className="primary-btn inline-flex h-11 items-center justify-center gap-2.5 rounded-[7px] px-6 text-[14.5px] font-medium"
+                >
+                  <Download size={16} />
+                  <span>Download for {platform.label}</span>
+                </a>
                 <p className="mt-4 text-[13.5px] tabular-nums text-muted">
                   {release.tag} · {primary.size} · {release.date}
                 </p>
@@ -110,6 +101,58 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
                       SHA-256 checksum <Download size={14} />
                     </a>
                   )}
+                </div>
+              </>
+            ) : assets.length > 1 ? (
+              <>
+                <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[8px] border border-[var(--border-card)] bg-workspace text-left">
+                  {assets.map((asset, index) => (
+                    <div
+                      key={asset.name}
+                      className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[14px] font-medium text-foreground">{asset.label}</p>
+                        <p className="mt-0.5 text-[12.5px] tabular-nums text-muted">
+                          {asset.detail} · {asset.size}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        {asset.checksum && (
+                          <a
+                            href={asset.checksum}
+                            aria-label={`SHA-256 checksum for ${asset.name}`}
+                            className="surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap"
+                          >
+                            SHA-256
+                          </a>
+                        )}
+                        <a
+                          href={asset.download}
+                          aria-label={`Download ${asset.label} (${asset.name})`}
+                          className={
+                            index === 0
+                              ? 'primary-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
+                              : 'surface-btn inline-flex h-9 items-center gap-1.5 rounded-[6px] px-3.5 text-[13.5px] font-medium whitespace-nowrap'
+                          }
+                        >
+                          <Download size={14} />
+                          <span>Download {asset.format}</span>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-[13px] text-muted">
+                  <span className="tabular-nums">{release.tag} · {release.date}</span>
+                  <a
+                    className="surface-btn inline-flex h-8 items-center gap-1.5 rounded-[6px] px-3 text-[12.5px] font-medium text-foreground"
+                    href={release.notes}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Release notes <ArrowUpRight size={13} />
+                  </a>
                 </div>
               </>
             ) : (
@@ -157,14 +200,19 @@ export function DownloadPage({ release, failed, retry }: ReturnType<typeof useRe
               </div>
             </div>
           ) : (
-            <p className="py-5 text-[14.5px] text-muted">Checking the latest release…</p>
+            <div role="status" className="flex flex-col items-center gap-3 py-5">
+              <span className="inline-spinner" aria-hidden="true" />
+              <p className="text-[13.5px] text-muted">Checking the latest release…</p>
+            </div>
           )}
         </div>
 
         <p className="mx-auto mt-8 max-w-md border-t border-[var(--border-subtle)] pt-5 text-[13px] leading-6 text-muted">
           {selected === 'windows'
             ? 'Windows may show an unknown publisher warning. Verify the unsigned installer against its SHA-256 checksum before running it.'
-            : `${platform.label} packages are built in CI as unsigned artifacts. Verify downloads before opening them.`}
+            : selected === 'macos'
+              ? 'macOS disk images (.dmg) are unsigned builds. Verify the SHA-256 checksum before opening, then drag Sidenote to Applications.'
+              : 'Linux packages (.AppImage and .deb) are built in CI. Verify the SHA-256 checksum; make AppImage files executable before running.'}
         </p>
       </section>
 

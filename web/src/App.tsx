@@ -49,7 +49,66 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState<'overview' | 'features'>('overview')
   const [navSeq, setNavSeq] = useState(0)
+  const [bootReady, setBootReady] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const heroImgRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const loader = document.getElementById('boot-loader')
+    if (!loader) {
+      const id = window.setTimeout(() => setBootReady(true), 0)
+      return () => window.clearTimeout(id)
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const startedAt = performance.now()
+    let settled = false
+    let minTimer = 0
+    let maxTimer = 0
+    let removeTimer = 0
+
+    const dismiss = () => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(minTimer)
+      window.clearTimeout(maxTimer)
+      const finish = () => {
+        setBootReady(true)
+        loader.dataset.state = 'done'
+        removeTimer = window.setTimeout(() => loader.remove(), reducedMotion ? 0 : 260)
+      }
+      if (reducedMotion) {
+        finish()
+        return
+      }
+      const remaining = Math.max(0, 480 - (performance.now() - startedAt))
+      minTimer = window.setTimeout(finish, remaining)
+    }
+
+    const fontsReady = document.fonts?.ready.catch(() => {}) ?? Promise.resolve()
+    const heroImg = heroImgRef.current
+    const heroReady = heroImg && !heroImg.complete
+      ? new Promise<void>(resolve => {
+          const done = () => {
+            heroImg.removeEventListener('load', done)
+            heroImg.removeEventListener('error', done)
+            resolve()
+          }
+          heroImg.addEventListener('load', done, { once: true })
+          heroImg.addEventListener('error', done, { once: true })
+        })
+      : Promise.resolve()
+
+    void Promise.all([fontsReady, heroReady]).then(dismiss)
+    maxTimer = window.setTimeout(dismiss, 1400)
+
+    return () => {
+      settled = true
+      window.clearTimeout(minTimer)
+      window.clearTimeout(maxTimer)
+      window.clearTimeout(removeTimer)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -300,7 +359,7 @@ export function App() {
         {page === 'download' ? (
           <DownloadPage {...updates} />
         ) : (
-          <div className="panel-enter">
+          <div className={bootReady ? 'panel-enter' : undefined}>
             <section className="mx-auto max-w-[1180px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
               <div className="mx-auto max-w-[780px] text-center">
                 <p className="inline-flex items-center gap-2 rounded-[6px] border border-[var(--border-popover)] bg-elevated px-3 py-1 text-[12.5px] font-medium text-foreground/90">
@@ -351,6 +410,7 @@ export function App() {
               <div className="mt-12 sm:mt-16">
                 <div className="overflow-hidden rounded-[10px] border border-[var(--border-popover)] bg-background">
                   <img
+                    ref={heroImgRef}
                     src="/sidenote.png"
                     alt="Sidenote desktop app showing the Meetings workspace, sidebar navigation, and setup checklist"
                     width={1920}
@@ -382,8 +442,8 @@ export function App() {
                     return (
                       <article
                         key={item.id}
-                        style={{ animationDelay: `${idx * 35}ms` }}
-                        className="card-enter flex flex-col rounded-[8px] border border-[var(--border-card)] bg-elevated p-1.5 transition-colors duration-150 hover:border-[var(--accent-toggle)]"
+                        style={bootReady ? { animationDelay: `${idx * 35}ms` } : undefined}
+                        className={`${bootReady ? 'card-enter ' : ''}flex flex-col rounded-[8px] border border-[var(--border-card)] bg-elevated p-1.5 transition-colors duration-150 hover:border-[var(--accent-toggle)]`}
                       >
                         <div className="flex items-center justify-between gap-3 px-3.5 pt-3 pb-3.5">
                           <div className="flex min-w-0 items-center gap-2.5">
