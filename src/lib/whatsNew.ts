@@ -43,4 +43,18 @@ export const RELEASE_HIGHLIGHTS: ReleaseHighlight[] = [
     description:
       'Review every new feature after an install or update with this release tour, live update checks inside What’s new, and direct links to the full changelog.',
   },
+  {
+    id: 'focused-overlay',
+    title: 'A focused, adaptable overlay',
+    summary: 'Compact controls & smarter window sizing',
+    description:
+      'Keep the reading view focused on capture, hide/show, and End. Question and answer editing and appearance controls are no longer inside the live overlay. It now fits the display area and collapses to a compact bar when hidden.',
+  },
+  {
+    id: 'overlay-preview',
+    title: 'Preview overlay preferences',
+    summary: 'See your reading style before a session',
+    description:
+      'The Preferences preview now reflects your selected font, colors, width, spacing, and answer layout so you can review the overlay before starting.',
+  },
 ]
