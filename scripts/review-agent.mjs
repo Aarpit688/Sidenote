@@ -222,7 +222,7 @@ This is an automated, read-only review run in GitHub Actions.
 ${JSON.stringify(context, null, 2)}
 \`\`\`
 
-If \`changedRange\` is null, treat this as a first run and do a full-repository deep review. Otherwise review that diff in depth plus one rotating deep-dive area. When \`changedRange\` is null because there are no new commits since the last run, still do one rotating deep-dive area.
+Every run reviews the ENTIRE main branch from a fresh checkout: read the whole repository, trace call paths across the Tauri IPC boundary, and apply one rotating deep-dive emphasis per run (Rust backend → React UI/state → IPC boundary → e2e/CI → worker/web → deps/config). Do not limit the review to a diff range. Use \`changedRange\` only as a hint for where to look first, never as a scope limit.
 
 # OUTPUT CONTRACT (mandatory)
 
@@ -259,14 +259,12 @@ Set \`privateSecurity\` to true only for an exploitable vulnerability, secrets l
 function writeSummary(context, filed, skipped, withheld, note) {
   const file = process.env.GITHUB_STEP_SUMMARY;
   if (!file) return;
-  const scope = context.lastSha && context.lastSha !== context.headSha
-    ? `\`${context.lastSha}..${context.headSha}\``
-    : 'first run or no new commits';
   const lines = [
     '## Code review run',
     '',
     `- Head: \`${context.headSha}\``,
-    `- Scope: ${scope}`,
+    '- Scope: full repository (main)',
+    `- Last reviewed run: \`${context.lastSha || 'none'}\``,
     `- Issues filed: ${filed.length ? filed.join(', ') : 'none'}`,
     `- Skipped or capped: ${skipped}`,
     `- Security findings withheld from public issues: ${withheld}`,
