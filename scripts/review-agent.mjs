@@ -170,7 +170,7 @@ function commandContext() {
       '--jq', '.workflow_runs[0].head_sha // empty',
     ]).trim();
   } catch {
-    lastSha = '';
+    // Keep the empty default when the API is unavailable.
   }
 
   let issues = [];
@@ -189,7 +189,7 @@ function commandContext() {
       }
     });
   } catch {
-    issues = [];
+    // Keep the empty default when the API is unavailable.
   }
 
   const context = {
@@ -290,7 +290,8 @@ function ensureLabel(label) {
 function commandFinalize() {
   const context = readJson(contextPath);
   const raw = existsSync(outputPath) ? readText(outputPath) : '';
-  const clean = raw.replace(/\x1B\[[0-9;]*[A-Za-z]/g, '');
+  const ansiPattern = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g');
+  const clean = raw.replace(ansiPattern, '');
 
   let report = null;
   let cursor = clean.indexOf(BEGIN);
