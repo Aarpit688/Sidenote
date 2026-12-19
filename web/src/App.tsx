@@ -367,7 +367,7 @@ export function App() {
           <DownloadPage {...updates} />
         ) : (
           <div className={bootReady ? 'panel-enter' : undefined}>
-            {dismissedTag !== (updates.release?.tag ?? 'latest') && (
+            {updates.release && dismissedTag !== updates.release.tag && (
               <aside
                 aria-label="Latest release announcement"
                 className="border-b border-[var(--border-subtle)] bg-card-inset"
@@ -406,7 +406,8 @@ export function App() {
                     type="button"
                     aria-label="Dismiss release announcement"
                     onClick={() => {
-                      const tag = updates.release?.tag ?? 'latest'
+                      if (!updates.release) return
+                      const tag = updates.release.tag
                       setDismissedTag(tag)
                       try {
                         localStorage.setItem('sidenote.dismissedBanner', tag)
