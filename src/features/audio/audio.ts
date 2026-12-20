@@ -93,3 +93,20 @@ export function observeAudio() {
     clearInterval(timer)
   }
 }
+
+export const PREFLIGHT_ERROR = 'We couldn’t open the test overlay. Please try again.'
+
+export async function runOverlayPreflight(
+  preflight: () => Promise<void>,
+  setLoading: (loading: boolean) => void,
+  setIssue: (issue: string) => void,
+) {
+  setLoading(true)
+  try {
+    await preflight()
+  } catch {
+    setIssue(PREFLIGHT_ERROR)
+  } finally {
+    setLoading(false)
+  }
+}
