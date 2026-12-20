@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { invoke } from '@tauri-apps/api/core'
-import { observeAudio, useAudio, type Source } from './audio'
+import { observeAudio, PREFLIGHT_ERROR, runOverlayPreflight, useAudio, type Source } from './audio'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: () => true }))
 const source: Source = { kind: 'meet', pid: 123, stamp: 'fixture' }
@@ -36,4 +36,28 @@ it('releases capture on failed resume and never displays a raw error', async () 
   expect(useAudio.getState().phase).toBe('error')
   expect(useAudio.getState().error).not.toContain('private-marker')
   expect(invoke).toHaveBeenLastCalledWith('audio_control', { action: 'stop', source: null, consent: false })
+})
+
+it('resets loading after test overlay preflight resolves', async () => {
+  const loadingStates: boolean[] = []
+  const setIssue = vi.fn()
+  await runOverlayPreflight(
+    async () => {},
+    value => loadingStates.push(value),
+    setIssue,
+  )
+  expect(loadingStates).toEqual([true, false])
+  expect(setIssue).not.toHaveBeenCalled()
+})
+
+it('resets loading and reports issue when test overlay preflight rejects', async () => {
+  const loadingStates: boolean[] = []
+  const setIssue = vi.fn()
+  await runOverlayPreflight(
+    async () => { throw new Error('overlay failed') },
+    value => loadingStates.push(value),
+    setIssue,
+  )
+  expect(loadingStates).toEqual([true, false])
+  expect(setIssue).toHaveBeenCalledWith(PREFLIGHT_ERROR)
 })
