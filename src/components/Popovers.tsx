@@ -1,4 +1,5 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
+import { openReleaseNotes } from '../lib/releaseNotes'
 import { Bell, Heart, RefreshCw, ArrowUpRight, PackageCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from './ui/button'
@@ -117,7 +118,7 @@ export function NotificationsPopover({ release, runtime, phase, refresh, review 
                     className="surface-btn inline-flex h-[26px] items-center gap-1 rounded-[6px] px-2.5 text-[11.5px] font-medium text-foreground hover:bg-[var(--bg-secondary-hover)]"
                     onClick={() => {
                       setLinkError(false)
-                      void invoke('open_release', { version: release.latest }).catch(() => setLinkError(true))
+                      void openReleaseNotes(release.latest).catch(() => setLinkError(true))
                     }}
                   >
                     Release notes <ArrowUpRight size={12} />
