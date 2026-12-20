@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parsePublicKey, parseSignature } from './update-manifest.mjs'
+import { parsePublicKey, parseSignature } from './minisign.mjs'
 
 const signed = Buffer.alloc(74, 7).toString('base64')
 const globalSignature = Buffer.alloc(64, 9).toString('base64')
