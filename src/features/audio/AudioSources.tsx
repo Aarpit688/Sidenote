@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useModelSetup } from '@/features/meetings/modelSetup'
 import { cn } from '@/lib/utils'
-import { message, phaseLabel, sourceName, useAudio, type Source } from './audio'
+import { message, phaseLabel, sourceName, useAudio, type Source , runOverlayPreflight } from './audio'
 
 export function AudioSources({ back, preflight }: { back: () => void; preflight: () => Promise<void> }) {
   const { supported, source, phase, level, speech, error, busy, control } = useAudio()
@@ -348,11 +348,7 @@ export function AudioSources({ back, preflight }: { back: () => void; preflight:
           disabled={locked}
           variant="secondary"
           onClick={() => {
-            setLoading(true)
-            void preflight().catch(() => {
-              setIssue('We couldn’t open the test overlay. Please try again.')
-              setLoading(false)
-            })
+            void runOverlayPreflight(preflight, setLoading, setIssue)
           }}
         >
           <Monitor /> Test overlay
