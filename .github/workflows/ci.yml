@@ -58,6 +58,8 @@ jobs:
           & ./scripts/setup-speech.ps1
           & ./scripts/test-speech.ps1
       - run: npm run check
+      - name: Test release wait
+        run: node --test scripts/wait-for-release.test.mjs
       - run: npm run test:e2e
       - run: npm run check:rust
       - name: Verify local answer model and speech pipeline
