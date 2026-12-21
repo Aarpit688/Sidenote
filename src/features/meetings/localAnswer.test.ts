@@ -31,6 +31,16 @@ test('keeps code formatting and operators while excluding personal details', () 
   expect(formatted('a'.repeat(9000), 'spoken')).toHaveLength(8000)
 })
 
+test('a multiline code question reaches the local model without line breaks', () => {
+  const brief = { ...emptyBrief, role: 'Analyst' }
+  const context = { brief, agent: prepareAgent(brief) }
+  const question = 'Write a SQL query.\r\nIt should group rows\n  by date and keep <tags>.'
+  const input = buildInput(context, question)
+  expect(input).not.toMatch(/[\n\r]/)
+  expect(input).not.toContain('<')
+  expect(JSON.parse(input)).toEqual({ question: 'Write a SQL query. It should group rows by date and keep <tags>.' })
+})
+
 test.each([
   ['Write a SQL query for average revenue.', 'code'],
   ['Implement binary search.', 'code'],
